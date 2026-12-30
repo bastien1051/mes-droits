@@ -161,6 +161,7 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     report = {"missing": missing, "droppedDeadlines": dropped_deadlines, "stats": payload["stats"]}
+    (ROOT / "data").mkdir(parents=True, exist_ok=True)
     (ROOT / "data" / "verification-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(payload["stats"], ensure_ascii=False, indent=2))
     print("missing sample", json.dumps(missing[:30], ensure_ascii=False, indent=2))

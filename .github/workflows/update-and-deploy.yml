@@ -41,8 +41,8 @@ jobs:
       - name: Tests unitaires avant construction
         run: node --test tests/deadlines.test.js tests/letters.test.js tests/match.test.js tests/update.test.js
 
-      - name: Garder l'archive LEGI en cache (mises à jour plus rapides)
-        uses: actions/cache@v4
+      - name: Récupérer l'archive LEGI en cache (mises à jour plus rapides)
+        uses: actions/cache/restore@v4
         with:
           path: /tmp/mes-droits-data/legi
           key: legi-${{ github.run_id }}
@@ -54,3 +54,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: bash scripts/ci-build-and-deploy.sh
+
+      - name: Sauvegarder l'archive LEGI en cache (même en cas d'erreur)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/mes-droits-data/legi
+          key: legi-${{ github.run_id }}
