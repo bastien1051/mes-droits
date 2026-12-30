@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mes-droits",
+  "main": "src/worker/index.js",
+  "compatibility_date": "2026-12-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": {
+    "crons": ["20 * * * *"]
+  },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mes-droits",
+      "database_id": "f2b31f86-9687-4073-a0a4-f6c379d33b03",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "STATE",
+      "id": "5cf17fd3e30440f2838112d01c5181f4"
+    }
+  ]
+  // Secrets optionnels, jamais dans le dépôt :
+  //   npx wrangler secret put PISTE_CLIENT_ID
+  //   npx wrangler secret put PISTE_CLIENT_SECRET
+  // Sans ces secrets, le cron lit seulement l'index LEGI et les fiches Service-Public.
+  // Il n'ouvre aucune archive et conserve le corpus statique.
+}

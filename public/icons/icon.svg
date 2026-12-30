@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mes Droits">
+  <rect width="64" height="64" rx="18" fill="#e7f6f1"/>
+  <path d="M18 14h20c6 0 10 4 10 10v26H28c-6 0-10-4-10-10V14z" fill="#0f6e62"/>
+  <path d="M24 24h16M24 32h12M24 40h14" stroke="#f7fbf8" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="46" cy="46" r="9" fill="#ef6a4c"/>
+  <path d="M42.5 46.2l2.4 2.4 4.6-5" fill="none" stroke="#fffaf6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

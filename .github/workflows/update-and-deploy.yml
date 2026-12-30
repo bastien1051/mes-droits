@@ -1,0 +1,48 @@
+name: Mise à jour corpus LEGI et déploiement
+
+on:
+  schedule:
+    # Hebdomadaire : chaque dimanche à 03:30 UTC (04:30 ou 05:30 heure de Paris)
+    - cron: "30 3 * * 0"
+    # Passage à la nouvelle année : 1er et 2 janvier chaque année
+    - cron: "30 4 1 1 *"
+    - cron: "30 4 2 1 *"
+  workflow_dispatch:
+
+concurrency:
+  group: mes-droits-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Tests unitaires avant construction
+        run: node --test tests/deadlines.test.js tests/letters.test.js tests/match.test.js tests/update.test.js
+
+      - name: Reconstruire le corpus LEGI, valider et déployer
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash scripts/ci-build-and-deploy.sh

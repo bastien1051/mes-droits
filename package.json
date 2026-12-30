@@ -1,0 +1,16 @@
+{
+  "name": "mes-droits",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mes Droits — défendre ses droits en France avec les textes officiels",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "node scripts/dev-server.mjs",
+    "build:data": "python3 scripts/build_situations.py /tmp/mes-droits-data/legi.sqlite public/data/situations.json && python3 scripts/extract_values.py",
+    "deploy": "npx wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  }
+}

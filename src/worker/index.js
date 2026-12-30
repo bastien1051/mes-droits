@@ -1,0 +1,193 @@
+import { matchSituations } from "../shared/match.js";
+import { computeAll } from "../shared/deadlines.js";
+import { generateLetter, letterToPdf } from "../shared/letters.js";
+import { runUpdate } from "./update.js";
+
+const JSON_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+};
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/")) {
+      try {
+        return await handleApi(request, env, url);
+      } catch (err) {
+        return json({ ok: false, error: "Erreur interne", detail: String(err.message || err) }, 500);
+      }
+    }
+    if (env.ASSETS) return env.ASSETS.fetch(request);
+    return new Response("Mes Droits", { status: 200 });
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runUpdate(env));
+  },
+};
+
+async function handleApi(request, env, url) {
+  if (url.pathname === "/api/health" || url.pathname === "/api/status") {
+    return json(await health(env, request));
+  }
+  if (url.pathname === "/api/catalog") {
+    return assetJson(env, request, "/corpus/catalog.json");
+  }
+  if (url.pathname === "/api/situations") {
+    return assetJson(env, request, "/data/situations.json");
+  }
+  if (url.pathname === "/api/values") {
+    const cached = env.STATE ? await env.STATE.get("values:current") : null;
+    if (cached) return json(JSON.parse(cached));
+    return assetJson(env, request, "/data/values.json");
+  }
+  if (url.pathname === "/api/search") {
+    return json({
+      ok: true,
+      clientSide: true,
+      hits: [],
+      message: "La recherche dans les codes se fait dans le navigateur, sur les index statiques. Le Worker ne charge pas ces index.",
+    });
+  }
+  if (url.pathname.startsWith("/api/article/")) {
+    const id = decodeURIComponent(url.pathname.slice("/api/article/".length));
+    return json(await readArticle(env, request, id));
+  }
+  if (url.pathname === "/api/analyze" && request.method === "POST") {
+    const body = await request.json();
+    const catalog = await loadSituations(env, request);
+    const match = matchSituations(catalog.situations || [], body.query || "", { tab: body.tab || "", limit: 5 });
+    const detailed = [];
+    for (const hit of match.matches) {
+      const situation = catalog.situations.find((s) => s.id === hit.id);
+      const articles = [];
+      for (const ref of situation.articles || []) {
+        const art = await readArticle(env, request, ref.id);
+        articles.push(art?.ok ? art.article : { id: ref.id, num: ref.num, codeTitle: ref.codeTitle, static: true });
+      }
+      detailed.push({
+        situation,
+        articles,
+        deadlines: computeAll(situation.deadlines || [], body.dates || {}),
+      });
+    }
+    return json({
+      ok: true,
+      match,
+      results: detailed,
+      disclaimer: "Information juridique générale, pas une promesse de résultat. Un juge décide.",
+    });
+  }
+  if (url.pathname === "/api/letter" && request.method === "POST") {
+    const body = await request.json();
+    const catalog = await loadSituations(env, request);
+    const situation = (catalog.situations || []).find((s) => s.id === body.situationId);
+    if (!situation) return json({ ok: false, error: "Situation inconnue" }, 404);
+    const articles = [];
+    for (const ref of situation.articles || []) {
+      const art = await readArticle(env, request, ref.id);
+      if (art?.repealed) continue;
+      if (art?.ok) articles.push(art.article);
+      else articles.push({ ...ref, texte: ref.texte || ref.extrait || "" });
+    }
+    const letter = generateLetter(body.templateId, body.fields || {}, situation, articles);
+    if (!letter.ok) return json(letter, 400);
+    if (body.format === "pdf") {
+      const pdf = letterToPdf(letter.text, letter.title);
+      return new Response(pdf, {
+        headers: {
+          "content-type": "application/pdf",
+          "content-disposition": "attachment; filename=\"courrier-mes-droits.pdf\"",
+        },
+      });
+    }
+    return json(letter);
+  }
+  return json({ ok: false, error: "Route inconnue" }, 404);
+}
+
+async function readCorpusMeta(env, request) {
+  if (!env.ASSETS || !request) return null;
+  try {
+    const res = await env.ASSETS.fetch(new Request(new URL("/corpus/catalog.json", request.url)));
+    if (!res.ok) return null;
+    const cat = await res.json();
+    const applied = cat.legiAppliedThrough || null;
+    const m = String(applied || "").match(/LEGI_(\d{4})(\d{2})(\d{2})/);
+    const appliedDate = m ? `${m[1]}-${m[2]}-${m[3]}` : (cat.generatedAt || null);
+    return {
+      generatedAt: cat.generatedAt || null,
+      appliedThrough: applied,
+      appliedDate,
+      snapshot: cat.legiSnapshot || null,
+      codeCount: cat.codeCount ?? null,
+      lawCount: cat.lawCount ?? null,
+      articleCount: cat.articleCount ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function health(env, request) {
+  const last = env.STATE ? await env.STATE.get("health:last") : null;
+  const lastGood = env.STATE ? await env.STATE.get("health:lastGood") : null;
+  const pending = env.STATE ? await env.STATE.get("legi:pending") : null;
+  const lastApplied = env.STATE ? await env.STATE.get("legi:last") : null;
+  const needsRebuild = env.STATE ? await env.STATE.get("piste:needsRebuild") : null;
+  const pisteConfigured = Boolean(env.PISTE_CLIENT_ID && env.PISTE_CLIENT_SECRET);
+  const corpus = await readCorpusMeta(env, request);
+  return {
+    ok: true,
+    app: "Mes Droits",
+    now: new Date().toISOString(),
+    corpusDate: corpus?.generatedAt || null,
+    corpus,
+    lastUpdate: last ? JSON.parse(last) : null,
+    lastGood: lastGood ? JSON.parse(lastGood) : null,
+    pisteConfigured,
+    mode: pisteConfigured ? "piste" : "sans-piste",
+    legiLastApplied: lastApplied,
+    pendingIncrementals: pending ? JSON.parse(pending) : [],
+    needsRebuild: needsRebuild ? JSON.parse(needsRebuild) : [],
+    archivesParsedByCron: false,
+    storage: {
+      d1: Boolean(env.DB),
+      kv: Boolean(env.STATE),
+      r2: false,
+      note: "Corpus en fichiers statiques compacts. Les écarts d'articles vont dans D1. L'état du cron est dans KV. R2 n'est pas requis.",
+    },
+  };
+}
+
+async function loadSituations(env, request) {
+  const res = await assetJson(env, request, "/data/situations.json");
+  return res.json();
+}
+
+async function assetJson(env, request, path) {
+  if (!env.ASSETS) return json({ ok: false, error: "Corpus absent" }, 503);
+  const url = new URL(path, request.url);
+  const res = await env.ASSETS.fetch(new Request(url));
+  if (!res.ok) return json({ ok: false, error: "Fichier absent", path }, 404);
+  return new Response(res.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=300" } });
+}
+
+async function readArticle(env, request, id) {
+  if (env.DB) {
+    const row = await env.DB.prepare("SELECT payload, etat FROM article_delta WHERE id=?").bind(id).first();
+    if (row) {
+      if (row.etat && row.etat !== "VIGUEUR" && row.etat !== "ABROGE_DIFF") {
+        return { ok: false, repealed: true, id, message: "Cet article n'est plus en vigueur dans la dernière mise à jour officielle." };
+      }
+      const payload = JSON.parse(row.payload);
+      return { ok: true, article: payload, source: "PISTE" };
+    }
+  }
+  return { ok: false, static: true, id, message: "Article servi par le corpus statique." };
+}
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+}

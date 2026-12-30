@@ -1,0 +1,12 @@
+{
+  "name": "Mes Droits",
+  "short_name": "Mes Droits",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4faf7",
+  "theme_color": "#0f6e62",
+  "lang": "fr",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+.wrangler/
+.dev.vars
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+/tmp/
+public/corpus/
+data/verification-report.json
+.DS_Store
