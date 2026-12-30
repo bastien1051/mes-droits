@@ -19,7 +19,7 @@ permissions:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 300
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
@@ -40,6 +40,14 @@ jobs:
 
       - name: Tests unitaires avant construction
         run: node --test tests/deadlines.test.js tests/letters.test.js tests/match.test.js tests/update.test.js
+
+      - name: Garder l'archive LEGI en cache (mises à jour plus rapides)
+        uses: actions/cache@v4
+        with:
+          path: /tmp/mes-droits-data/legi
+          key: legi-${{ github.run_id }}
+          restore-keys: |
+            legi-
 
       - name: Reconstruire le corpus LEGI, valider et déployer
         env:

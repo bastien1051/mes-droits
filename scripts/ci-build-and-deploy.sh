@@ -38,7 +38,8 @@ fi
 
 if [[ ! -s "$DATA/legi/$GLOBAL_NAME" ]]; then
   echo "Téléchargement du stock global : $GLOBAL_NAME"
-  curl -fL --retry 4 --retry-delay 5 -o "$DATA/legi/$GLOBAL_NAME" "$LEGI_INDEX$GLOBAL_NAME"
+  rm -f "$DATA"/legi/Freemium_legi_global_*.tar.gz 2>/dev/null || true
+  curl -fL --no-progress-meter --retry 8 --retry-delay 10 --retry-all-errors -o "$DATA/legi/$GLOBAL_NAME" "$LEGI_INDEX$GLOBAL_NAME"
 fi
 
 GLOBAL_DAY="${GLOBAL_NAME#Freemium_legi_global_}"
@@ -52,7 +53,7 @@ for name in "${INCREMENTS[@]}"; do
     continue
   fi
   if [[ ! -s "$DATA/legi/increments/$name" ]]; then
-    curl -fL --retry 4 --retry-delay 5 -o "$DATA/legi/increments/$name" "$LEGI_INDEX$name"
+    curl -fL --no-progress-meter --retry 8 --retry-delay 10 --retry-all-errors -o "$DATA/legi/increments/$name" "$LEGI_INDEX$name"
   fi
   INC_COUNT=$((INC_COUNT + 1))
 done
