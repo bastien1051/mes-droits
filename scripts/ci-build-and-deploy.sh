@@ -111,7 +111,7 @@ cp = next((t for t in texts if t.get("slug") == "code-penal"), None)
 if not cp or int(cp.get("articleCount") or 0) < 1000:
     errors.append(f"Code pénal invalide : {cp}")
 
-presse = next((t for t in texts if "presse" in (t.get("slug") or "")), None)
+presse = next((t for t in texts if "1881" in (t.get("slug") or "") or "presse" in (t.get("slug") or "") or "presse" in (t.get("title") or "").lower()), None)
 if not presse or int(presse.get("articleCount") or 0) < 60:
     errors.append(f"Loi liberté de la presse invalide : {presse}")
 
