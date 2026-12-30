@@ -268,18 +268,44 @@ function renderLetterForm(situation, articles, initialFacts = "") {
       <label>Destinataire</label><input id="destinataireNom">
       <label>Adresse du destinataire</label><input id="destinataireAdresse">
       <label>Lieu</label><input id="lieu">
-      <label for="faits">Les faits, avec vos mots</label><textarea id="faits">${escapeHtml(initialFacts)}</textarea>
-      <label>Ce que vous demandez</label><textarea id="demande"></textarea>
+      <label for="faits">Racontez ce qui s'est passé, avec vos mots</label>
+      <p class="meta">Pas besoin de bien écrire : l'application rédige elle-même un courrier propre et officiel. Vos phrases ne sont pas recopiées. Indiquez si possible les dates et les montants.</p>
+      <textarea id="faits">${escapeHtml(initialFacts)}</textarea>
+      <label>Ce que vous voulez obtenir (facultatif)</label><textarea id="demande" placeholder="Exemple : être payé pour mes jours et remboursé du péage"></textarea>
       <button type="button" class="primary" id="buildLetter">Créer la lettre</button>
     </div>
     <div id="letterOut"></div>`;
   navigate("letter");
   $("backResult").onclick = () => navigate("result");
-  $("buildLetter").onclick = () => {
+  $("buildLetter").onclick = async () => {
     const fields = {};
     ["expediteurNom", "expediteurAdresse", "expediteurCp", "expediteurVille", "destinataireNom", "destinataireAdresse", "lieu", "faits", "demande"].forEach((k) => {
       fields[k] = $(k).value;
     });
+    const btn = $("buildLetter");
+    btn.disabled = true;
+    btn.textContent = "Rédaction du courrier…";
+    $("letterOut").innerHTML = `<p class="meta">L'application rédige votre courrier, quelques secondes…</p>`;
+    if (fields.faits.trim()) {
+      const redaction = await fetch("/api/rediger", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          faits: fields.faits,
+          demande: fields.demande,
+          template: templateLabel(templateId),
+          situation: situation.title,
+          rights: situation.rights,
+        }),
+      }).then((r) => r.json()).catch(() => null);
+      if (redaction?.ok) {
+        fields.exposeRedige = redaction.expose;
+        fields.demandeRedigee = redaction.demande;
+        fields.objetRedige = redaction.objet;
+      }
+    }
+    btn.disabled = false;
+    btn.textContent = "Créer la lettre";
     const letter = generateLetter(templateId, fields, situation, articles);
     if (!letter.ok) {
       $("letterOut").innerHTML = `<div class="card warn">${escapeHtml(letter.error)}</div>`;

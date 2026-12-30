@@ -79,6 +79,10 @@ async function handleApi(request, env, url) {
       disclaimer: "Information juridique générale, pas une promesse de résultat. Un juge décide.",
     });
   }
+  if (url.pathname === "/api/rediger" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    return json(await redigerCourrier(env, body));
+  }
   if (url.pathname === "/api/letter" && request.method === "POST") {
     const body = await request.json();
     const catalog = await loadSituations(env, request);
@@ -190,4 +194,53 @@ async function readArticle(env, request, id) {
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+}
+
+
+const AI_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
+
+async function redigerCourrier(env, body) {
+  const faits = String(body.faits || "").slice(0, 4000).trim();
+  const demande = String(body.demande || "").slice(0, 1500).trim();
+  if (!faits) return { ok: false, error: "Aucun fait fourni." };
+  if (!env.AI) return { ok: false, error: "Rédaction automatique indisponible." };
+  const system = `Tu es un juriste français qui rédige des courriers officiels pour des particuliers.
+On te donne le récit brut d'une personne (souvent mal écrit, avec des fautes) et le type de courrier.
+Tu rédiges, à la première personne, dans un français soutenu, clair, sans aucune faute :
+1. OBJET : un objet de courrier court et précis (sans le mot "Objet").
+2. EXPOSE : l'exposé des faits en 1 à 3 paragraphes, chronologique, factuel, poli mais ferme.
+3. DEMANDE : ce que la personne demande au destinataire, en une ou deux phrases précises.
+Règles strictes : n'invente AUCUN fait, date, montant, nom ou lieu absent du récit. Si une date ou un montant manque, écris [date] ou [montant] à compléter. Ne cite AUCUN article de loi ni texte juridique (ils sont ajoutés automatiquement après). Pas de formule d'appel ni de politesse finale. Ne recopie jamais les phrases du récit telles quelles : reformule-les.
+Réponds uniquement dans ce format exact :
+OBJET: ...
+EXPOSE: ...
+DEMANDE: ...`;
+  const user = `Type de courrier : ${String(body.template || "courrier").slice(0, 80)}
+Situation juridique : ${String(body.situation || "").slice(0, 300)}
+Rappel du droit (pour le ton, ne pas citer d'article) : ${String(body.rights || "").slice(0, 900)}
+Récit brut de la personne : ${faits}
+${demande ? `Ce que la personne veut obtenir (brut) : ${demande}` : ""}`;
+  for (const model of AI_MODELS) {
+    try {
+      const out = await env.AI.run(model, {
+        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+        max_tokens: 1100,
+        temperature: 0.2,
+      });
+      const text = String(out?.response ?? out?.result?.response ?? "").trim();
+      const objet = (text.match(/OBJET\s*:\s*([\s\S]*?)(?:\n\s*EXPOSE\s*:|$)/i) || [])[1]?.trim();
+      const expose = (text.match(/EXPOSE\s*:\s*([\s\S]*?)(?:\n\s*DEMANDE\s*:|$)/i) || [])[1]?.trim();
+      const dem = (text.match(/DEMANDE\s*:\s*([\s\S]*)$/i) || [])[1]?.trim();
+      if (expose && expose.length > 40) {
+        return { ok: true, objet: clean(objet), expose: clean(expose), demande: clean(dem), model };
+      }
+    } catch (err) {
+      // essaie le modèle suivant
+    }
+  }
+  return { ok: false, error: "La rédaction automatique n'a pas répondu." };
+}
+
+function clean(value) {
+  return String(value || "").replace(/\*\*/g, "").replace(/^["«\s]+|["»\s]+$/g, "").trim();
 }

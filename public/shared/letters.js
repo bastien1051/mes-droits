@@ -81,7 +81,7 @@ export function generateLetter(templateId, fields, situation, articles) {
     "",
     "Lettre recommandée avec avis de réception",
     "",
-    `Objet : ${meta.objet} — ${situation?.title || ""}`.trim(),
+    `Objet : ${meta.objet} — ${fields.objetRedige || situation?.objet || situation?.title || ""}`.trim(),
     fields.reference ? `Référence : ${fields.reference}` : "",
     "",
     "Madame, Monsieur,",
@@ -91,7 +91,7 @@ export function generateLetter(templateId, fields, situation, articles) {
     "Je me fonde sur les textes suivants, dans leur version officielle en vigueur :",
     ...cites.map((c) => `— ${c}`),
     "",
-    fields.demande ? `Ma demande : ${fields.demande}` : defaultDemand(templateId),
+    fields.demandeRedigee ? `En conséquence, ${lowerFirst(fields.demandeRedigee)}` : defaultDemand(templateId),
     "",
     fields.delaiReponse
       ? `Je vous demande de répondre sous ${fields.delaiReponse}.`
@@ -119,7 +119,9 @@ export function generateLetter(templateId, fields, situation, articles) {
 }
 
 function paragraphFor(templateId, fields, situation) {
-  const faits = line(fields.faits, "Je vous expose les faits suivants.");
+  const faits = fields.exposeRedige
+    ? String(fields.exposeRedige).trim()
+    : "Les faits précis, avec leurs dates, sont détaillés dans les pièces jointes à ce courrier.";
   const intro = {
     "mise-en-demeure": "Par la présente, je vous mets en demeure d'exécuter vos obligations.",
     contestation: "Par la présente, je conteste la décision ou la demande suivante.",
@@ -132,13 +134,18 @@ function paragraphFor(templateId, fields, situation) {
     "injonction-payer": "Ce document prépare une requête en injonction de payer. Il ne remplace pas le formulaire Cerfa lorsqu'un formulaire officiel est exigé.",
     plainte: "Par la présente, je dépose plainte pour les faits suivants.",
   };
-  return `${intro[templateId] || "Par la présente, je vous écris au sujet de la situation suivante."}\n\n${situation?.summary || ""}\n\n${faits}`;
+  return `${intro[templateId] || "Par la présente, je vous écris au sujet de la situation suivante."}\n\n${faits}`;
+}
+
+function lowerFirst(text) {
+  const t = String(text || "").trim();
+  return t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
 }
 
 function defaultDemand(templateId) {
-  if (templateId === "resiliation") return "Ma demande : prendre acte de la résiliation et confirmer la date d'effet.";
-  if (templateId === "plainte") return "Ma demande : enregistrer cette plainte et m'en délivrer récépissé.";
-  return "Ma demande : faire cesser le manquement et réparer le préjudice décrit.";
+  if (templateId === "resiliation") return "En conséquence, je vous demande de prendre acte de cette résiliation et de m'en confirmer la date d'effet par écrit.";
+  if (templateId === "plainte") return "En conséquence, je vous demande d'enregistrer cette plainte et de m'en délivrer un récépissé.";
+  return "En conséquence, je vous demande de faire cesser ce manquement et de régulariser la situation sans délai.";
 }
 
 function formatDate(iso) {

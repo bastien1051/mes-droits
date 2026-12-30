@@ -1,4 +1,4 @@
-const CACHE = "mes-droits-v3";
+const CACHE = "mes-droits-v4";
 const SHELL = ["/", "/index.html", "/app.css", "/app.js", "/manifest.webmanifest", "/icons/icon.svg", "/data/situations.json", "/data/values.json", "/fonts/fraunces-latin-700-normal.woff2", "/fonts/source-sans-3-latin-400-normal.woff2"];
 
 self.addEventListener("install", (event) => {
