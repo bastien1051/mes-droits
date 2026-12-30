@@ -39,7 +39,14 @@ fi
 if [[ ! -s "$DATA/legi/$GLOBAL_NAME" ]]; then
   echo "Téléchargement du stock global : $GLOBAL_NAME"
   rm -f "$DATA"/legi/Freemium_legi_global_*.tar.gz 2>/dev/null || true
-  curl -fL --no-progress-meter --retry 8 --retry-delay 10 --retry-all-errors -o "$DATA/legi/$GLOBAL_NAME" "$LEGI_INDEX$GLOBAL_NAME"
+  MIRROR="https://github.com/bastien1051/mes-droits/releases/download/legi-mirror/$GLOBAL_NAME"
+  if curl -fL --no-progress-meter --retry 3 --retry-delay 5 -o "$DATA/legi/$GLOBAL_NAME" "$MIRROR"; then
+    echo "Stock global récupéré depuis le miroir GitHub (rapide)."
+  else
+    echo "Miroir indisponible pour ce stock, téléchargement depuis la DILA."
+    rm -f "$DATA/legi/$GLOBAL_NAME"
+    curl -fL --no-progress-meter --retry 8 --retry-delay 10 --retry-all-errors -o "$DATA/legi/$GLOBAL_NAME" "$LEGI_INDEX$GLOBAL_NAME"
+  fi
 fi
 
 GLOBAL_DAY="${GLOBAL_NAME#Freemium_legi_global_}"
