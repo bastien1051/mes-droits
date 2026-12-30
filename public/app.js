@@ -130,7 +130,10 @@ async function analyze(query, tab) {
     return;
   }
   if (match.matches.length === 1 || match.confident) {
+    const best = match.matches[0].score;
+    const others = match.matches.slice(1).filter((m) => m.score >= best * 0.6);
     await openSituation(match.matches[0].id, query);
+    if (others.length) showOtherProblems(others, query);
     return;
   }
   $("view-result").innerHTML = `
@@ -141,6 +144,18 @@ async function analyze(query, tab) {
   $("backHome").onclick = () => navigate("home");
   $("view-result").querySelectorAll("button[data-id]").forEach((btn) => {
     btn.onclick = () => openSituation(btn.dataset.id, query);
+  });
+}
+
+function showOtherProblems(others, query) {
+  const h1 = document.querySelector("#view-result h1");
+  if (!h1) return;
+  h1.insertAdjacentHTML("afterend", `<div class="card" id="otherProblems" style="border-left:4px solid var(--coral, #ff6b5b)">
+    <strong>Votre message parle aussi d'un autre problème :</strong>
+    ${others.map((m) => `<button type="button" class="secondary" data-other="${m.id}" style="width:100%;margin-top:8px;text-align:left">${escapeHtml(m.title)} →</button>`).join("")}
+  </div>`);
+  document.querySelectorAll("#otherProblems button[data-other]").forEach((btn) => {
+    btn.onclick = () => openSituation(btn.dataset.other, query);
   });
 }
 
@@ -319,13 +334,30 @@ async function openCode(slug) {
 
 async function runSearch(query) {
   $("searchOut").innerHTML = `<p class="meta">Recherche dans les textes officiels…</p>`;
-  const hits = await searchCorpus(query).catch(() => []);
-  if (!hits.length) {
+  let hits = await searchCorpus(query).catch(() => []);
+  const sit = matchSituations(state.situations, query, { limit: 3 });
+  let sitHtml = "";
+  if (sit.confident && sit.matches.length) {
+    const best = sit.matches[0].score;
+    const kept = sit.matches.filter((m) => m.score >= best * 0.6);
+    const preferred = new Set();
+    for (const m of kept) {
+      const full = state.situations.find((x) => x.id === m.id);
+      for (const a of full?.articles || []) if (a.codeTitle) preferred.add(a.codeTitle);
+    }
+    if (preferred.size) {
+      const inDomain = hits.filter((h) => preferred.has(h.codeTitle));
+      if (inDomain.length) hits = inDomain;
+    }
+    sitHtml = `<div class="card"><strong>Votre situation, avec la marche à suivre :</strong>${kept.map((m) => `<button type="button" class="primary" data-sit="${m.id}" style="width:100%;margin-top:8px;text-align:left">${escapeHtml(m.title)} →</button>`).join("")}</div>`;
+  }
+  if (!hits.length && !sitHtml) {
     $("searchOut").innerHTML = `<div class="card warn">Aucun article vérifié trouvé pour cette recherche.</div>`;
     return;
   }
-  $("searchOut").innerHTML = hits.map((h) => `<button type="button" class="secondary" data-id="${h.id}" style="width:100%;margin:6px 0;text-align:left"><strong>${escapeHtml(h.codeTitle || "")}</strong><br>Article ${escapeHtml(h.num)} — ${escapeHtml((h.texte || "").slice(0, 140))}</button>`).join("");
-  $("searchOut").querySelectorAll("button").forEach((btn) => { btn.onclick = () => showArticle(btn.dataset.id); });
+  $("searchOut").innerHTML = sitHtml + hits.map((h) => `<button type="button" class="secondary" data-id="${h.id}" style="width:100%;margin:6px 0;text-align:left"><strong>${escapeHtml(h.codeTitle || "")}</strong><br>Article ${escapeHtml(h.num)} — ${escapeHtml((h.texte || "").slice(0, 140))}</button>`).join("");
+  $("searchOut").querySelectorAll("button[data-id]").forEach((btn) => { btn.onclick = () => showArticle(btn.dataset.id); });
+  $("searchOut").querySelectorAll("button[data-sit]").forEach((btn) => { btn.onclick = () => openSituation(btn.dataset.sit, query); });
 }
 
 async function showArticle(id) {

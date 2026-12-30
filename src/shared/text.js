@@ -2,7 +2,8 @@
 
 const SYNONYMS = {
   licenciement: ["licenciement", "licencie", "renvoi", "vire", "viré"],
-  salaire: ["salaire", "paye", "paie", "remuneration", "rémunération", "fiche de paie"],
+  employeur: ["patron", "employeur", "chef", "boss", "boite", "boulot", "salarie"],
+  salaire: ["salaire", "bulletin", "pas paye", "pas payer", "paye", "paie", "remuneration", "rémunération", "fiche de paie"],
   loyer: ["loyer", "locataire", "location", "bail"],
   caution: ["caution", "depot de garantie", "dépôt de garantie"],
   expulsion: ["expulsion", "expulse", "conge", "congé", "quitter le logement"],
@@ -23,7 +24,7 @@ const SYNONYMS = {
   avion: ["avion", "vol", "aerien", "aérien", "compagnie"],
   garantie: ["garantie legale", "garantie légale", "panne", "defectueux", "défectueux", "vice cache", "vice caché"],
   livraison: ["livraison", "colis", "non livre", "non livré", "retard livraison"],
-  retractation: ["retractation", "rétractation", "annuler commande", "14 jours"],
+  retractation: ["retractation", "rétractation", "annuler commande", "droit de retractation"],
   prudhommes: ["prudhommes", "prud'hommes", "conseil de prud"],
   huissier: ["huissier", "commissaire de justice", "saisie"],
   surendettement: ["surendettement", "surendette", "banque de france", "dossier de surendettement"],

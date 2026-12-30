@@ -4382,6 +4382,260 @@
       "verified": true
     },
     {
+      "id": "travail-sans-travail",
+      "tab": "travail",
+      "title": "Mon employeur me laisse chez moi sans travail et ne me paie pas ces jours",
+      "summary": "Quand l'employeur ne vous donne pas de travail alors que vous restez à sa disposition, il doit en principe vous payer votre salaire. Il ne peut pas transformer ces jours en « repos » non payé de sa propre initiative.",
+      "keywords": [
+        "laissé à la maison",
+        "laisse a la maison",
+        "laisser a la maison",
+        "pas de travail",
+        "sans travail",
+        "pas donné de travail",
+        "mis repos",
+        "mis en repos",
+        "marqué repos",
+        "jours non payés",
+        "jours pas payés",
+        "payer mes jours",
+        "pas fait travailler",
+        "pas appelé pour travailler",
+        "si j allais travailler",
+        "à disposition"
+      ],
+      "articles": [
+        {
+          "id": "LEGIARTI000006900839",
+          "num": "L1221-1",
+          "dateDebut": "2008-05-01",
+          "dateFin": "2999-01-01",
+          "section": "Titre II : Formation et exécution du contrat de travail › Chapitre Ier : Formation du contrat de travail › Section 1 : Dispositions générales.",
+          "codeTitle": "Code du travail",
+          "slug": "code-du-travail",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006900839",
+          "extrait": "Le contrat de travail est soumis aux règles du droit commun. Il peut être établi selon les formes que les parties contractantes décident d'adopter."
+        },
+        {
+          "id": "LEGIARTI000006900858",
+          "num": "L1222-1",
+          "dateDebut": "2008-05-01",
+          "dateFin": "2999-01-01",
+          "section": "Titre II : Formation et exécution du contrat de travail › Chapitre II : Exécution et modification du contrat de travail › Section 1 : Exécution du contrat de travail.",
+          "codeTitle": "Code du travail",
+          "slug": "code-du-travail",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006900858",
+          "extrait": "Le contrat de travail est exécuté de bonne foi."
+        },
+        {
+          "id": "LEGIARTI000006902858",
+          "num": "L3242-1",
+          "dateDebut": "2008-05-01",
+          "dateFin": "2999-01-01",
+          "section": "Livre II : Salaire et avantages divers › Titre IV : Paiement du salaire › Chapitre II : Mensualisation.",
+          "codeTitle": "Code du travail",
+          "slug": "code-du-travail",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006902858",
+          "extrait": "La rémunération des salariés est mensuelle et indépendante, pour un horaire de travail effectif déterminé, du nombre de jours travaillés dans le mois. Le paiement mensuel neutralise les conséquences de la répartition inégale des jours entre les douze mois de l'année.\n\n Pour un horaire équivalent à la durée légale hebdomadaire, la rémunération mensuelle due au salarié se calcule en multipliant la rémunération horaire par les 52/12 de la durée légale hebdomadaire.\n\n Le paiement de la rémunération "
+        },
+        {
+          "id": "LEGIARTI000032040777",
+          "num": "1103",
+          "dateDebut": "2016-10-01",
+          "dateFin": "2999-01-01",
+          "section": "Titre III : Des sources d'obligations › Sous-titre Ier :  Le contrat › Chapitre Ier : Dispositions liminaires",
+          "codeTitle": "Code civil",
+          "slug": "code-civil",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000032040777",
+          "extrait": "Les contrats légalement formés tiennent lieu de loi à ceux qui les ont faits."
+        },
+        {
+          "id": "LEGIARTI000036829854",
+          "num": "1217",
+          "dateDebut": "2018-10-01",
+          "dateFin": "2999-01-01",
+          "section": "Sous-titre Ier :  Le contrat › Chapitre IV : Les effets du contrat › Section 5 : L'inexécution du contrat",
+          "codeTitle": "Code civil",
+          "slug": "code-civil",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000036829854",
+          "extrait": "La partie envers laquelle l'engagement n'a pas été exécuté, ou l'a été imparfaitement, peut :\n\n- refuser d'exécuter ou suspendre l'exécution de sa propre obligation ;\n\n- poursuivre l'exécution forcée en nature de l'obligation ;\n\n- obtenir une réduction du prix ;\n\n- provoquer la résolution du contrat ;\n\n- demander réparation des conséquences de l'inexécution.\n\nLes sanctions qui ne sont pas incompatibles peuvent être cumulées ; des dommages et intérêts peuvent toujours s'y ajouter."
+        },
+        {
+          "id": "LEGIARTI000027566295",
+          "num": "L3245-1",
+          "dateDebut": "2013-06-17",
+          "dateFin": "2999-01-01",
+          "section": "Livre II : Salaire et avantages divers › Titre IV : Paiement du salaire › Chapitre V : Action en paiement et prescription.",
+          "codeTitle": "Code du travail",
+          "slug": "code-du-travail",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000027566295",
+          "extrait": "L'action en paiement ou en répétition du salaire se prescrit par trois ans à compter du jour où celui qui l'exerce a connu ou aurait dû connaître les faits lui permettant de l'exercer. La demande peut porter sur les sommes dues au titre des trois dernières années à compter de ce jour ou, lorsque le contrat de travail est rompu, sur les sommes dues au titre des trois années précédant la rupture du contrat."
+        }
+      ],
+      "rights": "Le contrat de travail oblige l'employeur à fournir le travail convenu et à payer le salaire. Si vous étiez disponible et que c'est lui qui ne vous a pas fait travailler, les jours perdus restent en principe dus : le salaire mensualisé ne dépend pas du nombre de jours travaillés dans le mois (article L3242-1 du Code du travail). Le contrat doit être exécuté de bonne foi (article L1222-1). Écrire « repos » sur la fiche de paie ne supprime pas ce droit si vous n'avez jamais demandé ce repos et qu'il ne correspond à aucun congé ni repos prévu par votre planning ou un accord.",
+      "otherParty": "L'autre partie doit respecter les textes cités et répondre à une demande écrite.",
+      "strategy": [
+        "Notez les dates exactes où vous êtes resté chez vous, et gardez les messages ou appels montrant que vous étiez disponible et que l'employeur ne vous a pas fait travailler.",
+        "Rassemblez vos fiches de paie, votre contrat (horaires, temps plein ou partiel) et vos plannings.",
+        "Écrivez à l'employeur pour demander le paiement des jours notés « repos » sans votre accord, en citant les articles L1221-1, L1222-1 et L3242-1 du Code du travail.",
+        "Sans réponse sous 8 à 15 jours, envoyez une mise en demeure en recommandé avec avis de réception.",
+        "Si rien ne bouge, saisissez le conseil de prud'hommes (avocat non obligatoire). Vous pouvez réclamer jusqu'à 3 ans de salaires."
+      ],
+      "court": "Conseil de prud'hommes.",
+      "lawyer": {
+        "mandatory": false,
+        "note": "Devant le conseil de prud'hommes, l'avocat n'est pas obligatoire. Un défenseur syndical peut vous assister gratuitement."
+      },
+      "costs": "La tentative amiable est gratuite. Le conciliateur de justice est gratuit. Les frais de justice dépendent de la procédure.",
+      "help": [
+        "Point-justice et maison de justice et du droit",
+        "Conciliateur de justice",
+        "Aide juridictionnelle si vos ressources le permettent",
+        "Défenseur des droits pour un litige avec un service public ou une discrimination"
+      ],
+      "deadlines": [
+        {
+          "label": "Prescription de l'action en paiement du salaire",
+          "duration": {
+            "n": 3,
+            "unit": "year"
+          },
+          "source": "Code du travail, article L3245-1",
+          "from": "event"
+        }
+      ],
+      "letters": [
+        "reclamation",
+        "mise-en-demeure"
+      ],
+      "cerfa": [],
+      "fiches": [
+        "F2308"
+      ],
+      "urgency": "",
+      "examples": [
+        "Mon patron m'a laissé à la maison sans me dire si j'allais travailler et il ne m'a pas payé ces jours",
+        "Sur ma fiche de paie c'est marqué repos alors que je n'ai rien demandé",
+        "L'employeur ne me donne plus de travail et retient mon salaire"
+      ],
+      "verified": true
+    },
+    {
+      "id": "travail-frais-pro",
+      "tab": "travail",
+      "title": "Mon employeur ne me rembourse pas mes frais (péage, carburant, repas, hôtel)",
+      "summary": "Les frais que vous avancez pour les besoins de votre travail et dans l'intérêt de l'employeur doivent vous être remboursés, sans être pris sur votre salaire.",
+      "keywords": [
+        "péage",
+        "peage",
+        "frais professionnels",
+        "note de frais",
+        "rembourser",
+        "remboursé",
+        "pas remboursé",
+        "avance de frais",
+        "carburant",
+        "gasoil",
+        "essence",
+        "parking",
+        "frais de route",
+        "frais de déplacement",
+        "indemnités de repas",
+        "découcher"
+      ],
+      "articles": [
+        {
+          "id": "LEGIARTI000032040777",
+          "num": "1103",
+          "dateDebut": "2016-10-01",
+          "dateFin": "2999-01-01",
+          "section": "Titre III : Des sources d'obligations › Sous-titre Ier :  Le contrat › Chapitre Ier : Dispositions liminaires",
+          "codeTitle": "Code civil",
+          "slug": "code-civil",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000032040777",
+          "extrait": "Les contrats légalement formés tiennent lieu de loi à ceux qui les ont faits."
+        },
+        {
+          "id": "LEGIARTI000032010123",
+          "num": "1231-1",
+          "dateDebut": "2016-10-01",
+          "dateFin": "2999-01-01",
+          "section": "Chapitre IV : Les effets du contrat › Section 5 : L'inexécution du contrat › Sous-section 5 : La réparation du préjudice résultant de l'inexécution du contrat",
+          "codeTitle": "Code civil",
+          "slug": "code-civil",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000032010123",
+          "extrait": "Le débiteur est condamné, s'il y a lieu, au paiement de dommages et intérêts soit à raison de l'inexécution de l'obligation, soit à raison du retard dans l'exécution, s'il ne justifie pas que l'exécution a été empêchée par la force majeure."
+        },
+        {
+          "id": "LEGIARTI000006900858",
+          "num": "L1222-1",
+          "dateDebut": "2008-05-01",
+          "dateFin": "2999-01-01",
+          "section": "Titre II : Formation et exécution du contrat de travail › Chapitre II : Exécution et modification du contrat de travail › Section 1 : Exécution du contrat de travail.",
+          "codeTitle": "Code du travail",
+          "slug": "code-du-travail",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006900858",
+          "extrait": "Le contrat de travail est exécuté de bonne foi."
+        },
+        {
+          "id": "LEGIARTI000027566295",
+          "num": "L3245-1",
+          "dateDebut": "2013-06-17",
+          "dateFin": "2999-01-01",
+          "section": "Livre II : Salaire et avantages divers › Titre IV : Paiement du salaire › Chapitre V : Action en paiement et prescription.",
+          "codeTitle": "Code du travail",
+          "slug": "code-du-travail",
+          "legifrance": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000027566295",
+          "extrait": "L'action en paiement ou en répétition du salaire se prescrit par trois ans à compter du jour où celui qui l'exerce a connu ou aurait dû connaître les faits lui permettant de l'exercer. La demande peut porter sur les sommes dues au titre des trois dernières années à compter de ce jour ou, lorsque le contrat de travail est rompu, sur les sommes dues au titre des trois années précédant la rupture du contrat."
+        }
+      ],
+      "rights": "Selon une règle constante de la Cour de cassation, les frais qu'un salarié engage pour son activité professionnelle et dans l'intérêt de l'employeur (péage, carburant, parking, repas ou nuit en déplacement) doivent lui être remboursés, sans qu'ils puissent réduire son salaire. Le remboursement se fait sur justificatifs ou par une indemnité forfaitaire prévue par le contrat ou la convention collective (dans le transport routier, la convention collective prévoit des indemnités de repas et de découcher). L'employeur doit exécuter le contrat de bonne foi (article L1222-1 du Code du travail) et respecter ses engagements (article 1103 du Code civil).",
+      "otherParty": "L'autre partie doit respecter les textes cités et répondre à une demande écrite.",
+      "strategy": [
+        "Gardez tous les justificatifs : ticket ou relevé de péage (ou relevé de carte), date, trajet, et la mission ou tournée concernée.",
+        "Remettez une note de frais écrite à l'employeur (par e-mail ou en main propre contre signature) et gardez une copie.",
+        "Sans remboursement sur la paie suivante, envoyez une réclamation écrite, puis une mise en demeure en recommandé avec avis de réception.",
+        "Si rien ne bouge, saisissez le conseil de prud'hommes. Ces sommes se réclament dans le même délai de 3 ans que le salaire."
+      ],
+      "court": "Conseil de prud'hommes.",
+      "lawyer": {
+        "mandatory": false,
+        "note": "Devant le conseil de prud'hommes, l'avocat n'est pas obligatoire. Un défenseur syndical peut vous assister gratuitement."
+      },
+      "costs": "La tentative amiable est gratuite. Le conciliateur de justice est gratuit. Les frais de justice dépendent de la procédure.",
+      "help": [
+        "Point-justice et maison de justice et du droit",
+        "Conciliateur de justice",
+        "Aide juridictionnelle si vos ressources le permettent",
+        "Défenseur des droits pour un litige avec un service public ou une discrimination"
+      ],
+      "deadlines": [
+        {
+          "label": "Délai pour réclamer les sommes liées au salaire",
+          "duration": {
+            "n": 3,
+            "unit": "year"
+          },
+          "source": "Code du travail, article L3245-1",
+          "from": "event"
+        }
+      ],
+      "letters": [
+        "reclamation",
+        "mise-en-demeure"
+      ],
+      "cerfa": [],
+      "fiches": [
+        "F2308"
+      ],
+      "urgency": "",
+      "examples": [
+        "J'ai payé un péage pour le travail et mon patron ne me l'a pas remboursé",
+        "Mon employeur ne me rembourse pas mes frais de route"
+      ],
+      "verified": true
+    },
+    {
       "id": "travail-heures-sup",
       "tab": "travail",
       "title": "Mes heures supplémentaires ne sont pas payées",
@@ -12881,8 +13135,8 @@
     }
   ],
   "stats": {
-    "situations": 174,
-    "verified": 174,
+    "situations": 176,
+    "verified": 176,
     "missingRefs": 0,
     "droppedDeadlines": 0
   }
