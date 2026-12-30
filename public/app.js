@@ -103,10 +103,16 @@ function renderHome() {
 function showTab(tab) {
   state.tab = tab;
   const items = state.situations.filter((s) => s.tab === tab);
-  $("tabList").innerHTML = `<div class="card list"><h2>${escapeHtml(labelOf(tab))}</h2>${
-    items.map((s) => `<button type="button" data-id="${s.id}">${escapeHtml(s.title)}</button>`).join("")
-  }</div>`;
-  $("tabList").querySelectorAll("button").forEach((btn) => {
+  $("view-result").innerHTML = `
+    <button type="button" class="secondary" id="backHome">← Retour aux domaines</button>
+    <div class="card list">
+      <p class="chip">${escapeHtml(labelOf(tab))}</p>
+      <h1>${escapeHtml(labelOf(tab))} : choisissez votre situation</h1>
+      ${items.map((s) => `<button type="button" data-id="${s.id}">${escapeHtml(s.title)}</button>`).join("")}
+    </div>`;
+  navigate("result");
+  $("backHome").onclick = () => navigate("home");
+  $("view-result").querySelectorAll("button[data-id]").forEach((btn) => {
     btn.onclick = () => openSituation(btn.dataset.id);
   });
 }
