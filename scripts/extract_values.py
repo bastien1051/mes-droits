@@ -49,6 +49,28 @@ def main() -> None:
             "amounts": [a.strip() for a in amounts[:16]],
             "excerpt": blob[blob.find(title) : blob.find(title) + 400] if title and title in blob else blob[:400],
         }
+    # Parse official semestrial legal interest rates from F20688
+    f20688 = SRC / "F20688.xml"
+    if f20688.exists():
+        blob = text_of(f20688.read_text(encoding="utf-8", errors="replace"))
+        rows = re.findall(r"(20\d\d)\s+([12])\s*(?:er|e)\s*semestre\s+(\d+,\d+)\s*%\s+(\d+,\d+)\s*%", blob)
+        rates = []
+        for year, sem, part, pro in rows:
+            rates.append({
+                "year": int(year),
+                "semester": int(sem),
+                "label": f"{year} ({sem}{'er' if sem == '1' else 'e'} semestre)",
+                "particulier": float(part.replace(",", ".")),
+                "autre": float(pro.replace(",", ".")),
+            })
+        today = date.today()
+        cur_sem = 1 if today.month <= 6 else 2
+        current = next((r for r in rates if r["year"] == today.year and r["semester"] == cur_sem), rates[0] if rates else None)
+        values["legalInterest"] = {
+            "current": current,
+            "history": rates[:8],
+            "source": "Service-Public.gouv.fr (F20688) / Arrêté ministériel",
+        }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(values, ensure_ascii=False, indent=2), encoding="utf-8")
     print(OUT)

@@ -367,3 +367,7 @@ a { color: var(--teal-deep); }
 /* Keep the main action label on one line on narrow phones. */
 .hero .row #voiceBtn { flex: 0 0 auto; }
 .hero .row #analyzeBtn { width: auto; flex: 1 1 0; white-space: nowrap; }
+
+a.button { display: inline-block; text-decoration: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; }
+a.button.primary { background: var(--accent, #e05a47); color: #fff; }
+a.button.secondary { background: var(--surface-alt, #e7f3ef); color: var(--ink, #17302d); border: 1px solid rgba(15,110,98,.2); }

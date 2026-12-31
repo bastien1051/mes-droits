@@ -1,3 +1,4 @@
+import { calcIndemniteLicenciement, calcInteretLegal } from "./shared/calculators.js";
 import { matchSituations } from "/shared/match.js";
 import { computeAll } from "/shared/deadlines.js";
 import { generateLetter, letterToPdf, listTemplates } from "/shared/letters.js";
@@ -40,6 +41,7 @@ async function navigate(view) {
   document.querySelectorAll("[data-nav]").forEach((btn) => btn.classList.toggle("active", btn.dataset.nav === view || (view === "result" && btn.dataset.nav === "home")));
   if (view === "home") { $("view-home").classList.remove("hidden"); renderHome(); }
   if (view === "codes") { $("view-codes").classList.remove("hidden"); await renderCodes(); }
+  if (view === "tools") { $("view-tools").classList.remove("hidden"); await renderTools(); }
   if (view === "dossier") { $("view-dossier").classList.remove("hidden"); await renderDossier(); }
   if (view === "help") { $("view-help").classList.remove("hidden"); await renderHelp(); }
   if (view === "result") $("view-result").classList.remove("hidden");
@@ -330,14 +332,24 @@ async function renderCodes() {
   const catalog = state.catalog || await fetch("/corpus/catalog.json").then((r) => r.json());
   state.catalog = catalog;
   const texts = catalog.texts || [];
+  const fond = texts.filter((t) => t.kind === "fondamental");
+  const euro = texts.filter((t) => t.kind === "europe");
+  const codes = texts.filter((t) => t.kind === "code");
+  const lois = texts.filter((t) => t.kind === "loi");
+  const btnList = (arr) => arr.map((t) => `<button type="button" data-slug="${escapeHtml(t.slug)}">${escapeHtml(t.title)} <span class="meta">(${t.articleCount})</span></button>`).join("");
   $("view-codes").innerHTML = `
-    <h1>Tous les codes</h1>
-    <p class="lead">${catalog.codeCount || 0} codes en vigueur et ${catalog.lawCount || 0} lois clés. ${catalog.articleCount || 0} articles applicables. Mis à jour le ${escapeHtml(catalog.generatedAt || "")}. Source : LEGI, jusqu'à ${escapeHtml(catalog.legiAppliedThrough || "")}.</p>
+    <h1>Tous les textes officiels</h1>
+    <p class="lead">${catalog.codeCount || 0} codes en vigueur, ${catalog.lawCount || 0} lois et décrets clés${fond.length ? `, ${fond.length} textes fondamentaux` : ""}${euro.length ? `, ${euro.length} textes européens` : ""}. ${catalog.articleCount || 0} articles applicables. Mis à jour le ${escapeHtml(catalog.generatedAt || "")}.</p>
     <label for="codeSearch">Chercher un article, un numéro ou un mot</label>
-    <input id="codeSearch" placeholder="Ex. : dépôt de garantie, 221-1">
+    <input id="codeSearch" placeholder="Ex. : dépôt de garantie, 221-1, L1234-9">
     <button type="button" class="primary" id="runSearch" style="margin-top:8px">Chercher</button>
     <div id="searchOut"></div>
-    <div class="list">${texts.map((t) => `<button type="button" data-slug="${escapeHtml(t.slug)}">${escapeHtml(t.title)} <span class="meta">(${t.articleCount})</span></button>`).join("")}</div>`;
+    ${fond.length ? `<h2 id="sec-fondamentaux">Textes fondamentaux</h2><div class="list">${btnList(fond)}</div>` : ""}
+    ${euro.length ? `<h2 id="sec-europe">Droits européens</h2><div class="list">${btnList(euro)}</div>` : ""}
+    <h2>Codes en vigueur (${codes.length})</h2>
+    <div class="list">${btnList(codes)}</div>
+    <h2>Lois et décrets clés (${lois.length})</h2>
+    <div class="list">${btnList(lois)}</div>`;
   $("runSearch").onclick = () => runSearch($("codeSearch").value);
   $("view-codes").querySelectorAll("button[data-slug]").forEach((btn) => {
     btn.onclick = () => openCode(btn.dataset.slug);
@@ -509,6 +521,204 @@ async function addSituationToDossier(situation, articles) {
   dossier.arguments.push(`${situation.title} — ${articles.map((a) => `${a.codeTitle} art. ${a.num}`).join(" ; ")}`);
   await writeDossier(dossier);
   await navigate("dossier");
+}
+
+
+const OFFICIAL_FORMS = [
+  {
+    titre: "Saisir le conseil de prud'hommes (salarié)",
+    cerfa: "Cerfa n° 15586",
+    desc: "Requête aux fins de saisine du conseil de prud'hommes (salaires impayés, licenciement, frais professionnels…).",
+    pdf: "https://www.formulaires.service-public.gouv.fr/gf/cerfa_15586.do",
+    fiche: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2360",
+  },
+  {
+    titre: "Demande d'injonction de payer (créance impayée)",
+    cerfa: "Cerfa n° 12948",
+    desc: "Procédure rapide et gratuite pour récupérer une somme d'argent due sur facture, contrat ou reconnaissance de dette.",
+    pdf: "https://www.formulaires.service-public.gouv.fr/gf/cerfa_12948.do",
+    fiche: "https://www.service-public.gouv.fr/particuliers/vosdroits/R1465",
+  },
+  {
+    titre: "Requête au tribunal judiciaire ou de proximité (≤ 5 000 €)",
+    cerfa: "Cerfa n° 16042",
+    desc: "Procédure simplifiée sans avocat obligatoire pour un litige civil jusqu'à 5 000 €.",
+    pdf: "https://www.formulaires.service-public.gouv.fr/gf/cerfa_16042.do",
+    fiche: "https://www.service-public.gouv.fr/particuliers/vosdroits/R14232",
+  },
+  {
+    titre: "Demande d'aide juridictionnelle (avocat gratuit ou aidé)",
+    cerfa: "Cerfa n° 16146",
+    desc: "Prise en charge totale ou partielle de vos frais d'avocat et de justice selon vos ressources.",
+    pdf: "https://www.formulaires.service-public.gouv.fr/gf/cerfa_16146.do",
+    fiche: "https://www.service-public.gouv.fr/particuliers/vosdroits/R1444",
+  },
+  {
+    titre: "Saisir un conciliateur de justice (gratuit)",
+    cerfa: "Démarche gratuite",
+    desc: "Trouver un accord amiable avant le tribunal (obligatoire pour la plupart des litiges jusqu'à 5 000 € et de voisinage).",
+    fiche: "https://www.service-public.gouv.fr/particuliers/vosdroits/F1736",
+  },
+  {
+    titre: "Porter plainte (commissariat, gendarmerie ou courrier)",
+    cerfa: "Démarche officielle",
+    desc: "Comment déposer plainte contre une personne connue ou contre X, ou écrire directement au procureur.",
+    fiche: "https://www.service-public.gouv.fr/particuliers/vosdroits/F1435",
+  },
+  {
+    titre: "Déposer une main courante",
+    cerfa: "Démarche officielle",
+    desc: "Faire constater des faits par la police ou la gendarmerie pour garder une trace datée.",
+    fiche: "https://www.service-public.gouv.fr/particuliers/vosdroits/F11182",
+  },
+];
+
+async function renderTools() {
+  const values = state.values || await fetch("/api/values").then((r) => r.json()).catch(() => ({}));
+  state.values = values;
+  const li = values?.legalInterest?.current || { label: "2026 (2e semestre)", particulier: 6.84, autre: 2.75 };
+
+  $("view-tools").innerHTML = `
+    <h1>Outils pratiques</h1>
+    <p class="lead">Trouvez votre tribunal, calculez vos indemnités ou intérêts de retard, téléchargez les formulaires officiels et comprenez la QPC.</p>
+
+    <div class="card" id="tool-tribunaux">
+      <h2>1. Trouver mon tribunal compétent</h2>
+      <p class="meta">Conseil de prud'hommes, tribunal judiciaire, tribunal de commerce et point-justice (conciliateur gratuit).</p>
+      <label for="cpInput">Votre code postal</label>
+      <input id="cpInput" inputmode="numeric" maxlength="5" placeholder="Ex. : 10300">
+      <button type="button" class="primary" id="findCourtBtn" style="margin-top:8px">Chercher mes tribunaux</button>
+      <div id="courtOut" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card" id="tool-licenciement">
+      <h2>2. Calculateur d'indemnité de licenciement</h2>
+      <p class="meta">Minimum légal (Code du travail, art. L1234-9, R1234-1 et R1234-2). Votre convention collective peut prévoir davantage.</p>
+      <label for="licSalaire">Salaire mensuel brut de référence (€)</label>
+      <input id="licSalaire" type="number" step="0.01" min="0" placeholder="Ex. : 2400">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div>
+          <label for="licAnnees">Années d'ancienneté</label>
+          <input id="licAnnees" type="number" min="0" value="3">
+        </div>
+        <div>
+          <label for="licMois">Mois en plus</label>
+          <input id="licMois" type="number" min="0" max="11" value="0">
+        </div>
+      </div>
+      <button type="button" class="primary" id="calcLicBtn" style="margin-top:10px">Calculer l'indemnité</button>
+      <div id="licOut" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card" id="tool-interets">
+      <h2>3. Calculateur d'intérêts légaux de retard</h2>
+      <p class="meta">Taux officiel ${escapeHtml(li.label)} : <strong>${li.particulier} %</strong> (particulier) ou <strong>${li.autre} %</strong> (professionnel / autre). Code monétaire et financier, art. L313-2 et L313-3.</p>
+      <label for="intMontant">Somme due (€)</label>
+      <input id="intMontant" type="number" step="0.01" min="0" placeholder="Ex. : 1500">
+      <label for="intJours" style="margin-top:8px">Nombre de jours de retard</label>
+      <input id="intJours" type="number" min="1" value="90">
+      <label for="intType" style="margin-top:8px">Qui est le créancier (celui à qui on doit l'argent) ?</label>
+      <select id="intType">
+        <option value="${li.particulier}">Un particulier (${li.particulier} %)</option>
+        <option value="${li.autre}">Un professionnel / autre cas (${li.autre} %)</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:400">
+        <input id="intMajore" type="checkbox" style="width:auto"> Décision de justice exécutoire depuis plus de 2 mois (+5 points, art. L313-3)
+      </label>
+      <button type="button" class="primary" id="calcIntBtn" style="margin-top:10px">Calculer les intérêts</button>
+      <div id="intOut" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card" id="tool-formulaires">
+      <h2>4. Formulaires officiels (Cerfa)</h2>
+      <p class="meta">Liens directs vers les formulaires officiels Service-Public.gouv.fr (gratuits).</p>
+      <div class="list">
+        ${OFFICIAL_FORMS.map((f) => `
+          <div class="card" style="margin:8px 0">
+            <strong>${escapeHtml(f.titre)}</strong> <span class="meta">(${escapeHtml(f.cerfa)})</span>
+            <p style="margin:6px 0">${escapeHtml(f.desc)}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              ${f.pdf ? `<a class="button primary" href="${escapeHtml(f.pdf)}" target="_blank" rel="noopener">Télécharger le Cerfa (PDF)</a>` : ""}
+              <a class="button secondary" href="${escapeHtml(f.fiche)}" target="_blank" rel="noopener">Fiche officielle Service-Public</a>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card" id="tool-qpc">
+      <h2>5. Comprendre la QPC (contester une loi devant le juge)</h2>
+      <p>La <strong>Question prioritaire de constitutionnalité (QPC)</strong> permet à tout justiciable, au cours d'un procès, de soutenir qu'une loi qu'on lui applique porte atteinte aux droits et libertés garantis par la Constitution (DDHC de 1789, Préambule de 1946, Charte de l'environnement de 2004).</p>
+      <p><strong>Textes officiels :</strong> article <strong>61-1 de la Constitution du 4 octobre 1958</strong> et articles <strong>23-1 et suivants de l'ordonnance n° 58-1067 du 7 novembre 1958</strong> (disponibles dans l'onglet <em>Codes → Textes fondamentaux</em>).</p>
+      <p class="meta">Comment faire : la demande doit être présentée dans un écrit distinct et motivé devant le juge saisi du litige, qui la transmet au Conseil d'État ou à la Cour de cassation, puis au Conseil constitutionnel si la question est sérieuse.</p>
+    </div>`;
+
+  $("findCourtBtn").onclick = async () => {
+    const cp = $("cpInput").value.trim();
+    $("courtOut").innerHTML = `<p class="meta">Recherche dans l'annuaire officiel…</p>`;
+    try {
+      const res = await fetch(`/api/tribunaux?cp=${encodeURIComponent(cp)}`).then((r) => r.json());
+      if (!res.ok) {
+        $("courtOut").innerHTML = `<div class="card warn">${escapeHtml(res.error || "Erreur de recherche")}</div>`;
+        return;
+      }
+      if (!res.tribunaux?.length) {
+        $("courtOut").innerHTML = `<div class="card warn">Aucun tribunal trouvé pour ce code postal.</div>`;
+        return;
+      }
+      $("courtOut").innerHTML = `
+        <p class="meta">Communes : ${escapeHtml((res.communes || []).join(", "))} (dép. ${escapeHtml(res.departement || "")})</p>
+        ${res.tribunaux.map((t) => `
+          <div class="card" style="margin:8px 0">
+            <div class="meta">${escapeHtml(t.categorie)}</div>
+            <strong>${escapeHtml(t.nom)}</strong>
+            ${t.adresse ? `<div>${escapeHtml(t.adresse)}</div>` : ""}
+            ${t.telephone ? `<div>Tél. : <a href="tel:${escapeHtml(t.telephone.replace(/\s+/g, ""))}">${escapeHtml(t.telephone)}</a></div>` : ""}
+            ${t.annuaireUrl ? `<div><a href="${escapeHtml(t.annuaireUrl)}" target="_blank" rel="noopener">Adresse, horaires et fiche officielle</a></div>` : (t.site ? `<div><a href="${escapeHtml(t.site)}" target="_blank" rel="noopener">Site officiel</a></div>` : "")}
+          </div>
+        `).join("")}
+        <p class="meta">Source : ${escapeHtml(res.source || "")}</p>`;
+    } catch {
+      $("courtOut").innerHTML = `<div class="card warn">Service annuaire momentanément indisponible.</div>`;
+    }
+  };
+
+  $("calcLicBtn").onclick = () => {
+    const r = calcIndemniteLicenciement({
+      salaireRef: $("licSalaire").value,
+      annees: $("licAnnees").value,
+      mois: $("licMois").value,
+    });
+    if (!r.ok) {
+      $("licOut").innerHTML = `<div class="card warn">${escapeHtml(r.error)}</div>`;
+      return;
+    }
+    $("licOut").innerHTML = `
+      <div class="card">
+        <strong>Indemnité légale minimale : ${r.montant.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € brut</strong>
+        <p style="margin:6px 0">${escapeHtml(r.detail)}</p>
+        <p class="meta">Formule : ${escapeHtml(r.formule)}</p>
+      </div>`;
+  };
+
+  $("calcIntBtn").onclick = () => {
+    const r = calcInteretLegal({
+      montant: $("intMontant").value,
+      tauxAnnuel: $("intType").value,
+      jours: $("intJours").value,
+      majore: $("intMajore").checked,
+    });
+    if (!r.ok) {
+      $("intOut").innerHTML = `<div class="card warn">${escapeHtml(r.error)}</div>`;
+      return;
+    }
+    $("intOut").innerHTML = `
+      <div class="card">
+        <strong>Intérêts : ${r.interets.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € — Total dû : ${r.total.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</strong>
+        <p style="margin:6px 0">${escapeHtml(r.detail)}</p>
+        <p class="meta">Formule : ${escapeHtml(r.formule)}</p>
+      </div>`;
+  };
 }
 
 async function renderHelp() {

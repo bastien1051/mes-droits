@@ -34,6 +34,18 @@ KEY_LAW_PATTERNS = [
     re.compile(r"loi du 29 juillet 1881 sur la liberté de la presse", re.I),
 ]
 
+FUNDAMENTAL_PATTERNS = [
+    re.compile(r"^constitution du 4 octobre 1958", re.I),
+    re.compile(r"^constitution du 27 octobre 1946", re.I),
+    re.compile(r"^loi constitutionnelle n°\s*2005-205 du 1(?:er)? mars 2005", re.I),
+    re.compile(r"^ordonnance n°\s*58-1067 du 7 novembre 1958", re.I),
+]
+
+KEY_DECREE_PATTERNS = [
+    re.compile(r"^d[ée]cret n°\s*91-1197 du 27 novembre 1991", re.I),
+    re.compile(r"^d[ée]cret n°\s*2023-552 du 30 juin 2023", re.I),
+]
+
 # VIGUEUR: applicable today.
 # ABROGE_DIFF: still applicable today, repeal already scheduled (DATE_FIN).
 # VIGUEUR_DIFF: published but not yet applicable — excluded until DATE_DEBUT.
@@ -259,12 +271,22 @@ def iter_tar_members(tar_path: Path):
             yield member.name, tar.extractfile(member)
 
 
-def wanted_law(title: str) -> bool:
+def wanted_tnc_kind(title: str) -> str | None:
     text = re.sub(r"\s+", " ", title or "").strip()
+    if any(p.search(text) for p in FUNDAMENTAL_PATTERNS):
+        return "fondamental"
+    if any(p.search(text) for p in KEY_DECREE_PATTERNS):
+        return "loi"
     # A decree or order that merely cites a key law is not the law itself.
     if re.match(r"^(décret|decret|arrêté|arrete)\b", text, re.I):
-        return False
-    return any(p.search(text) for p in KEY_LAW_PATTERNS)
+        return None
+    if any(p.search(text) for p in KEY_LAW_PATTERNS):
+        return "loi"
+    return None
+
+
+def wanted_law(title: str) -> bool:
+    return wanted_tnc_kind(title) is not None
 
 
 def import_archive(con: sqlite3.Connection, tar_path: Path, codes_only_paths: bool = True) -> dict:
@@ -302,14 +324,15 @@ def import_archive(con: sqlite3.Connection, tar_path: Path, codes_only_paths: bo
                     ),
                 )
                 stats["texts"] += 1
-            elif is_tnc and wanted_law(info["fullTitle"] or info["title"]):
+            elif is_tnc and wanted_tnc_kind(info["fullTitle"] or info["title"]):
+                tnc_kind = wanted_tnc_kind(info["fullTitle"] or info["title"]) or "loi"
                 pending_laws[info["cid"] or info["id"]] = info
                 con.execute(
                     "INSERT OR REPLACE INTO texts(id, cid, kind, title, full_title, slug, etat) VALUES (?,?,?,?,?,?,?)",
                     (
                         info["cid"] or info["id"],
                         info["cid"],
-                        "loi",
+                        tnc_kind,
                         info["title"] or info["fullTitle"],
                         info["fullTitle"],
                         slugify(info["title"] or info["fullTitle"]),
@@ -631,6 +654,8 @@ def export_corpus(con: sqlite3.Connection, out_dir: Path, snapshot: dict) -> dic
         "articleCount": sum(t["articleCount"] for t in texts),
         "codeCount": sum(1 for t in texts if t["kind"] == "code"),
         "lawCount": sum(1 for t in texts if t["kind"] == "loi"),
+        "fundamentalCount": sum(1 for t in texts if t["kind"] == "fondamental"),
+        "europeCount": sum(1 for t in texts if t["kind"] == "europe"),
     }
     catalog_bytes = json.dumps(catalog, ensure_ascii=False, indent=2).encode("utf-8")
     (out_dir / "catalog.json").write_bytes(catalog_bytes)
@@ -677,6 +702,42 @@ def tokens_for_index(text: str) -> set[str]:
             continue
         found.add(tok)
     return found
+
+
+def import_extra_texts(con: sqlite3.Connection, extra_dir: Path) -> int:
+    if not extra_dir.exists():
+        return 0
+    count = 0
+    for p in sorted(extra_dir.glob("*.json")):
+        data = json.loads(p.read_text(encoding="utf-8"))
+        tid = data["id"]
+        con.execute(
+            "INSERT OR REPLACE INTO texts(id, cid, kind, title, full_title, slug, etat) VALUES (?,?,?,?,?,?,?)",
+            (tid, data.get("cid") or tid, data.get("kind") or "fondamental", data["title"], data.get("fullTitle") or data["title"], data["slug"], data.get("etat") or "VIGUEUR"),
+        )
+        batch = []
+        for a in data.get("articles") or []:
+            batch.append((
+                a["id"],
+                tid,
+                a["num"],
+                norm_num(a["num"]),
+                a.get("etat") or "VIGUEUR",
+                a.get("dateDebut") or "",
+                a.get("dateFin") or "",
+                a.get("section") or "",
+                a.get("texte") or "",
+                a.get("nota") or (f"Source : {data['source']} ({data.get('sourceDate', '')})" if data.get("source") else ""),
+                data["title"],
+            ))
+        con.executemany(
+            "INSERT OR REPLACE INTO articles(id, text_id, num, num_norm, etat, date_debut, date_fin, section, texte, nota, code_title) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            batch,
+        )
+        count += 1
+        print(f"  extra text {data['slug']}: {len(batch)} articles", flush=True)
+    con.commit()
+    return count
 
 
 def main() -> None:
@@ -727,6 +788,8 @@ def main() -> None:
         "legiSnapshot": args.snapshot_name or Path(args.global_dump).name,
         "legiAppliedThrough": applied[-1] if applied else None,
     }
+    extra_dir = Path(__file__).resolve().parents[1] / "data" / "extra_texts"
+    import_extra_texts(con, extra_dir)
     result = export_corpus(con, Path(args.out), snapshot)
     print(json.dumps({"catalog": {k: result["catalog"][k] for k in ("codeCount", "lawCount", "articleCount", "legiSnapshot", "legiAppliedThrough")}, "sizes": result["sizes"]}, indent=2))
     con.close()

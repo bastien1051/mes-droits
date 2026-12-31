@@ -37,6 +37,10 @@ async function handleApi(request, env, url) {
   if (url.pathname === "/api/situations") {
     return assetJson(env, request, "/data/situations.json");
   }
+  if (url.pathname === "/api/tribunaux") {
+    const cp = (url.searchParams.get("cp") || "").trim();
+    return json(await findTribunaux(env, cp));
+  }
   if (url.pathname === "/api/values") {
     const cached = env.STATE ? await env.STATE.get("values:current") : null;
     if (cached) return json(JSON.parse(cached));
@@ -244,4 +248,89 @@ ${demande ? `Ce que la personne veut obtenir (brut) : ${demande}` : ""}`;
 
 function clean(value) {
   return String(value || "").replace(/\*\*/g, "").replace(/^["«\s]+|["»\s]+$/g, "").trim();
+}
+
+
+async function findTribunaux(env, cp) {
+  if (!/^\d{5}$/.test(cp)) {
+    return { ok: false, error: "Indiquez un code postal français à 5 chiffres (ex. : 10300)." };
+  }
+  const cacheKey = `tribunaux:v1:${cp}`;
+  if (env.STATE) {
+    const cached = await env.STATE.get(cacheKey);
+    if (cached) {
+      try { return { ...JSON.parse(cached), cached: true }; } catch {}
+    }
+  }
+  const geoRes = await fetch(`https://geo.api.gouv.fr/communes?codePostal=${cp}&fields=nom,code,codeDepartement`);
+  if (!geoRes.ok) return { ok: false, error: "Impossible d'interroger l'annuaire des communes." };
+  const communes = await geoRes.json();
+  if (!Array.isArray(communes) || !communes.length) {
+    return { ok: false, error: `Aucune commune trouvée pour le code postal ${cp}.` };
+  }
+  const mainCommune = communes[0];
+  const dept = mainCommune.codeDepartement || cp.slice(0, 2);
+  const base = "https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records";
+  const q1 = `where=${encodeURIComponent(`pivot like "${mainCommune.code}"`)}&limit=30`;
+  const q2 = `where=${encodeURIComponent(`startswith(code_insee_commune,"${dept}") AND (pivot like "tgi" OR pivot like "prudhommes" OR pivot like "tribunal_commerce" OR pivot like "cdad" OR pivot like "point_justice")`)}&limit=30`;
+
+  const [r1, r2] = await Promise.all([
+    fetch(`${base}?${q1}`).then((r) => (r.ok ? r.json() : { results: [] })).catch(() => ({ results: [] })),
+    fetch(`${base}?${q2}`).then((r) => (r.ok ? r.json() : { results: [] })).catch(() => ({ results: [] })),
+  ]);
+
+  const seen = new Set();
+  const courts = [];
+  const parseField = (raw) => {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    try { return JSON.parse(raw); } catch { return []; }
+  };
+  const classify = (pivots, nom) => {
+    const types = pivots.map((p) => p.type_service_local || "");
+    if (types.includes("prudhommes")) return { order: 1, categorie: "Conseil de prud'hommes (travail)" };
+    if (types.includes("tgi") || types.includes("ti")) return { order: 2, categorie: "Tribunal judiciaire (civil, logement, famille)" };
+    if (types.includes("tribunal_commerce")) return { order: 3, categorie: "Tribunal de commerce" };
+    if (types.includes("cdad") || types.includes("point_justice")) return { order: 4, categorie: "Point-justice / Accès au droit & conciliateur (gratuit)" };
+    if (types.includes("cour_appel")) return { order: 5, categorie: "Cour d'appel" };
+    return null;
+  };
+
+  for (const row of [...(r1.results || []), ...(r2.results || [])]) {
+    if (!row || !row.nom || seen.has(row.id || row.nom)) continue;
+    const pivots = parseField(row.pivot);
+    const cls = classify(pivots, row.nom);
+    if (!cls) continue;
+    seen.add(row.id || row.nom);
+    const adresses = parseField(row.adresse);
+    const a0 = adresses[0] || {};
+    const adresse = [a0.numero_voie, a0.complement1, a0.code_postal, a0.nom_commune].filter(Boolean).join(" ").trim();
+    const tels = parseField(row.telephone);
+    const telephone = tels[0]?.valeur || "";
+    const sites = parseField(row.site_internet);
+    const site = sites[0]?.valeur || "";
+    courts.push({ order: cls.order, categorie: cls.categorie, nom: row.nom, adresse, telephone, site: site || row.url_service_public || "", annuaireUrl: row.url_service_public || "" });
+  }
+  courts.sort((a, b) => a.order - b.order || a.nom.localeCompare(b.nom, "fr"));
+  // Keep at most 2 per category so the list stays clear on mobile
+  const perCat = new Map();
+  const filtered = [];
+  for (const c of courts) {
+    const n = perCat.get(c.categorie) || 0;
+    if (n >= 2) continue;
+    perCat.set(c.categorie, n + 1);
+    filtered.push({ categorie: c.categorie, nom: c.nom, adresse: c.adresse, telephone: c.telephone, site: c.site, annuaireUrl: c.annuaireUrl });
+  }
+  const payload = {
+    ok: true,
+    cp,
+    departement: dept,
+    communes: communes.map((c) => c.nom),
+    tribunaux: filtered,
+    source: "Annuaire de l'administration (api-lannuaire.service-public.fr) et geo.api.gouv.fr",
+  };
+  if (env.STATE) {
+    await env.STATE.put(cacheKey, JSON.stringify(payload), { expirationTtl: 604800 }).catch(() => {});
+  }
+  return payload;
 }

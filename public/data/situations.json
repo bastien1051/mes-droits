@@ -13132,11 +13132,293 @@
       "urgency": "Ne manquez pas l'audience sans motif. Une absence peut conduire à un jugement en votre absence.",
       "examples": [],
       "verified": true
+    },
+    {
+      "id": "justice-honoraires-avocat",
+      "tab": "justice",
+      "title": "Contester les honoraires ou la facture de mon avocat",
+      "summary": "Vous pouvez contester les honoraires de votre avocat gratuitement devant le bâtonnier de son barreau par lettre recommandée avec accusé de réception.",
+      "keywords": [
+        "avocat",
+        "honoraires",
+        "facture avocat",
+        "contester honoraires",
+        "batonnier",
+        "trop cher avocat",
+        "convention honoraires",
+        "remboursement avocat"
+      ],
+      "articles": [
+        {
+          "id": "LEGIARTI000054616333",
+          "num": "10",
+          "dateDebut": "2026-08-05",
+          "dateFin": "2999-01-01",
+          "section": "Titre Ier : Création et organisation de la nouvelle profession d'avocat › Chapitre Ier : Dispositions générales.",
+          "codeTitle": "Loi n° 71-1130 du 31 décembre 1971 portant réforme de certaines professions judiciaires et juridiques",
+          "slug": "loi-n-71-1130-du-31-decembre-1971",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000054616333",
+          "extrait": "Les honoraires de postulation, de consultation, d'assistance, de conseil, de rédaction d'actes juridiques sous seing privé et de plaidoirie sont fixés en accord avec le client.\n\nEn matière de saisie immobilière, de partage, de licitation et de sûretés judiciaires, les droits et émoluments de l'avocat sont fixés sur la base d'un tarif déterminé selon des modalités prévues au titre IV bis du livre IV du code de commerce.\n\nSauf en cas d'urgence ou de force majeure ou lorsqu'il intervient au titre d"
+        },
+        {
+          "id": "LEGIARTI000006922904",
+          "num": "174",
+          "dateDebut": "1992-01-01",
+          "dateFin": "2999-01-01",
+          "section": "Titre III : L'exercice de la profession d'avocat › Chapitre II : Règles professionnelles › Section III : Contestations en matière d'honoraires et débours.",
+          "codeTitle": "Décret n°91-1197 du 27 novembre 1991 organisant la profession d'avocat",
+          "slug": "decret-n-91-1197-du-27-novembre-1991",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006922904",
+          "extrait": "Les contestations concernant le montant et le recouvrement des honoraires des avocats ne peuvent être réglées qu'en recourant à la procédure prévue aux articles suivants."
+        },
+        {
+          "id": "LEGIARTI000006922907",
+          "num": "175",
+          "dateDebut": "2007-05-16",
+          "dateFin": "2999-01-01",
+          "section": "Titre III : L'exercice de la profession d'avocat › Chapitre II : Règles professionnelles › Section III : Contestations en matière d'honoraires et débours.",
+          "codeTitle": "Décret n°91-1197 du 27 novembre 1991 organisant la profession d'avocat",
+          "slug": "decret-n-91-1197-du-27-novembre-1991",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006922907",
+          "extrait": "Les réclamations sont soumises au bâtonnier par toutes parties par lettre recommandée avec demande d'avis de réception ou remise contre récépissé. Le bâtonnier accuse réception de la réclamation et informe l'intéressé que, faute de décision dans le délai de quatre mois, il lui appartiendra de saisir le premier président de la cour d'appel dans le délai d'un mois.\n\n L'avocat peut de même saisir le bâtonnier de toute difficulté.\n\n Le bâtonnier, ou le rapporteur qu'il désigne, recueille préalableme"
+        },
+        {
+          "id": "LEGIARTI000006922908",
+          "num": "176",
+          "dateDebut": "1992-01-01",
+          "dateFin": "2999-01-01",
+          "section": "Titre III : L'exercice de la profession d'avocat › Chapitre II : Règles professionnelles › Section III : Contestations en matière d'honoraires et débours.",
+          "codeTitle": "Décret n°91-1197 du 27 novembre 1991 organisant la profession d'avocat",
+          "slug": "decret-n-91-1197-du-27-novembre-1991",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006922908",
+          "extrait": "La décision du bâtonnier est susceptible de recours devant le premier président de la cour d'appel, qui est saisi par l'avocat ou la partie, par lettre recommandée avec demande d'avis de réception. Le délai de recours est d'un mois.\n\n Lorsque le bâtonnier n'a pas pris de décision dans les délais prévus à l'article 175, le premier président doit être saisi dans le mois qui suit."
+        },
+        {
+          "id": "LEGIARTI000046335971",
+          "num": "177",
+          "dateDebut": "2022-09-29",
+          "dateFin": "2999-01-01",
+          "section": "Titre III : L'exercice de la profession d'avocat › Chapitre II : Règles professionnelles › Section III : Contestations en matière d'honoraires et débours.",
+          "codeTitle": "Décret n°91-1197 du 27 novembre 1991 organisant la profession d'avocat",
+          "slug": "decret-n-91-1197-du-27-novembre-1991",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000046335971",
+          "extrait": "L'avocat et la partie sont convoqués, au moins huit jours à l'avance, par le directeur des services de greffe judiciaires, par lettre recommandée avec demande d'avis de réception.\n\nLe premier président les entend contradictoirement. Il peut, à tout moment, renvoyer l'affaire à la cour, qui procède dans les mêmes formes.\n\nLe premier président peut ordonner la radiation du rôle de l'affaire dans les conditions fixées au premier, septième et huitième alinéas de l'article 524 du code de procédure ci"
+        }
+      ],
+      "rights": "L'avocat doit conclure une convention d'honoraires écrite précisant le montant ou le mode de calcul. En cas de désaccord, le bâtonnier statue dans les 4 mois (prorogeable de 4 mois), avec recours possible devant le premier président de la cour d'appel.",
+      "otherParty": "L'avocat doit justifier ses diligences et respecter la convention d'honoraires signée.",
+      "strategy": [
+        "Demandez d'abord par écrit à l'avocat un décompte détaillé des heures et démarches facturées.",
+        "Saisissez le bâtonnier du barreau dont dépend l'avocat par lettre recommandée avec accusé de réception (procédure gratuite, sans avocat obligatoire).",
+        "Joignez la convention d'honoraires, les factures et les preuves de paiement.",
+        "Si la décision du bâtonnier ne vous convient pas (ou s'il ne répond pas dans le délai), saisissez le premier président de la cour d'appel dans le mois."
+      ],
+      "court": "Le tribunal dépend du montant et de la matière. La fiche officielle liée précise la juridiction.",
+      "lawyer": {
+        "mandatory": false,
+        "note": "Dans beaucoup de litiges du quotidien, vous pouvez vous présenter seul. Vérifiez toujours la fiche et les articles avant l'audience. Si un avocat est obligatoire, l'aide juridictionnelle peut prendre en charge tout ou partie des frais."
+      },
+      "costs": "La tentative amiable est gratuite. Le conciliateur de justice est gratuit. Les frais de justice dépendent de la procédure.",
+      "help": [
+        "Point-justice et maison de justice et du droit",
+        "Conciliateur de justice",
+        "Aide juridictionnelle si vos ressources le permettent",
+        "Défenseur des droits pour un litige avec un service public ou une discrimination"
+      ],
+      "deadlines": [],
+      "letters": [
+        "reclamation",
+        "mise-en-demeure"
+      ],
+      "cerfa": [],
+      "fiches": [],
+      "urgency": "",
+      "examples": [],
+      "verified": true
+    },
+    {
+      "id": "justice-deontologie-avocat",
+      "tab": "justice",
+      "title": "Signaler un manquement ou un problème de comportement d'un avocat",
+      "summary": "Tout manquement d'un avocat à ses devoirs (silence prolongé, conflit d'intérêts, manque de diligence, secret professionnel) peut être signalé au bâtonnier.",
+      "keywords": [
+        "avocat ne repond pas",
+        "plainte avocat",
+        "deontologie avocat",
+        "faute avocat",
+        "manquement avocat",
+        "batonnier plainte",
+        "discipline avocat"
+      ],
+      "articles": [
+        {
+          "id": "LEGIARTI000047776350",
+          "num": "1",
+          "dateDebut": "2023-07-03",
+          "dateFin": "2999-01-01",
+          "section": "Titre IER : Principes essentiels de la profession d'avocat",
+          "codeTitle": "Décret n° 2023-552 du 30 juin 2023 portant code de déontologie des avocats",
+          "slug": "decret-n-2023-552-du-30-juin-2023",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000047776350",
+          "extrait": "Les principes essentiels de la profession guident le comportement de l'avocat en toutes circonstances."
+        },
+        {
+          "id": "LEGIARTI000047776354",
+          "num": "3",
+          "dateDebut": "2023-07-03",
+          "dateFin": "2999-01-01",
+          "section": "Titre IER : Principes essentiels de la profession d'avocat",
+          "codeTitle": "Décret n° 2023-552 du 30 juin 2023 portant code de déontologie des avocats",
+          "slug": "decret-n-2023-552-du-30-juin-2023",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000047776354",
+          "extrait": "L'avocat exerce ses fonctions avec dignité, conscience, indépendance, probité et humanité, dans le respect des termes de son serment.\nIl respecte en outre, dans cet exercice, les principes d'honneur, de loyauté, d'égalité et de non-discrimination, de désintéressement, de confraternité, de délicatesse, de modération et de courtoisie.\nIl fait preuve, à l'égard de ses clients, de compétence, de dévouement, de diligence et de prudence."
+        },
+        {
+          "id": "LEGIARTI000051064281",
+          "num": "4",
+          "dateDebut": "2025-01-31",
+          "dateFin": "2999-01-01",
+          "section": "Titre IER : Principes essentiels de la profession d'avocat",
+          "codeTitle": "Décret n° 2023-552 du 30 juin 2023 portant code de déontologie des avocats",
+          "slug": "decret-n-2023-552-du-30-juin-2023",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000051064281",
+          "extrait": "L'avocat est le confident nécessaire de son client.\n\nLe secret professionnel de l'avocat est d'ordre public, absolu, général et illimité dans le temps.\n\nL'avocat ne peut en être relevé par son client ni par quelque autorité ou personne que ce soit, sauf dans les cas prévus par la loi.\n\nL'avocat ne commet, en toute matière, aucune divulgation contrevenant au secret professionnel, sous réserve des strictes exigences de sa propre défense devant toute juridiction ou dans le cadre d'un mode amiable d"
+        },
+        {
+          "id": "LEGIARTI000048442508",
+          "num": "22",
+          "dateDebut": "2024-11-01",
+          "dateFin": "2999-01-01",
+          "section": "Titre Ier : Création et organisation de la nouvelle profession d'avocat › Chapitre III : De la discipline.",
+          "codeTitle": "Loi n° 71-1130 du 31 décembre 1971 portant réforme de certaines professions judiciaires et juridiques",
+          "slug": "loi-n-71-1130-du-31-decembre-1971",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000048442508",
+          "extrait": "Un conseil de discipline institué dans le ressort de chaque cour d'appel connaît des infractions et fautes commises par les avocats relevant des barreaux qui s'y trouvent établis.\n\nToutefois, le Conseil de l'ordre du barreau de Paris siégeant comme conseil de discipline connaît des infractions et fautes commises par les avocats qui y sont inscrits.\n\nEn outre, un conseil de discipline commun est institué dans le ressort des cours d'appel de Cayenne, de Fort-de-France et de Basse-Terre pour connaî"
+        },
+        {
+          "id": "LEGIARTI000006922921",
+          "num": "183",
+          "dateDebut": "2005-05-26",
+          "dateFin": "2999-01-01",
+          "section": "Titre IV : La discipline › Chapitre II : Les sanctions disciplinaires.",
+          "codeTitle": "Décret n°91-1197 du 27 novembre 1991 organisant la profession d'avocat",
+          "slug": "decret-n-91-1197-du-27-novembre-1991",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006922921",
+          "extrait": "Toute contravention aux lois et règlements, toute infraction aux règles professionnelles, tout manquement à la probité, à l'honneur ou à la délicatesse, même se rapportant à des faits extraprofessionnels, expose l'avocat qui en est l'auteur aux sanctions disciplinaires énumérées à l'article 184."
+        }
+      ],
+      "rights": "L'avocat est tenu aux principes essentiels de conscience, d'indépendance, de probité, de loyauté, de délicatesse et de diligence. Toute réclamation déontologique peut être adressée au bâtonnier.",
+      "otherParty": "Le bâtonnier examine la réclamation, peut organiser une conciliation ou saisir le conseil de discipline.",
+      "strategy": [
+        "Relancez l'avocat par écrit (e-mail ou lettre recommandée) en demandant un point précis sur votre dossier.",
+        "Adressez une réclamation écrite et datée au bâtonnier du barreau de l'avocat, avec les pièces prouvant les faits.",
+        "Vous pouvez aussi changer d'avocat à tout moment en demandant la restitution intégrale de votre dossier."
+      ],
+      "court": "Le tribunal dépend du montant et de la matière. La fiche officielle liée précise la juridiction.",
+      "lawyer": {
+        "mandatory": false,
+        "note": "Dans beaucoup de litiges du quotidien, vous pouvez vous présenter seul. Vérifiez toujours la fiche et les articles avant l'audience. Si un avocat est obligatoire, l'aide juridictionnelle peut prendre en charge tout ou partie des frais."
+      },
+      "costs": "La tentative amiable est gratuite. Le conciliateur de justice est gratuit. Les frais de justice dépendent de la procédure.",
+      "help": [
+        "Point-justice et maison de justice et du droit",
+        "Conciliateur de justice",
+        "Aide juridictionnelle si vos ressources le permettent",
+        "Défenseur des droits pour un litige avec un service public ou une discrimination"
+      ],
+      "deadlines": [],
+      "letters": [
+        "reclamation",
+        "mise-en-demeure"
+      ],
+      "cerfa": [],
+      "fiches": [],
+      "urgency": "",
+      "examples": [],
+      "verified": true
+    },
+    {
+      "id": "justice-aide-juridictionnelle",
+      "tab": "justice",
+      "title": "Obtenir un avocat gratuit ou pris en charge (aide juridictionnelle)",
+      "summary": "Si vos ressources sont modestes, l'État peut prendre en charge tout ou partie de vos frais d'avocat, d'huissier et de justice.",
+      "keywords": [
+        "aide juridictionnelle",
+        "avocat gratuit",
+        "pas les moyens avocat",
+        "commis d office",
+        "cerfa 16146",
+        "prise en charge avocat"
+      ],
+      "articles": [
+        {
+          "id": "LEGIARTI000006491176",
+          "num": "2",
+          "dateDebut": "2007-02-21",
+          "dateFin": "2999-01-01",
+          "section": "Première partie : L'aide juridictionnelle et l'aide à l'intervention de l'avocat dans les procédures non juridictionnelles › TITRE Ier : L'accès à l'aide juridictionnelle et à l'aide à l'intervention de l'avocat dans les procédures non juridictionnelles.",
+          "codeTitle": "Loi n° 91-647 du 10 juillet 1991 relative à l'aide juridique",
+          "slug": "loi-n-91-647-du-10-juillet-1991",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006491176",
+          "extrait": "Les personnes physiques dont les ressources sont insuffisantes pour faire valoir leurs droits en justice peuvent bénéficier d'une aide juridictionnelle. Cette aide est totale ou partielle.\n\n Son bénéfice peut être exceptionnellement accordé aux personnes morales à but non lucratif ayant leur siège en France et ne disposant pas de ressources suffisantes.\n\n Aux mêmes conditions, il peut être accordé aux syndicats de s copropriétaires d'immeubles soumis à la loi n° 65-557 du 10 juillet 1965 fixant "
+        },
+        {
+          "id": "LEGIARTI000033460749",
+          "num": "10",
+          "dateDebut": "2017-01-01",
+          "dateFin": "2999-01-01",
+          "section": "Première partie : L'aide juridictionnelle et l'aide à l'intervention de l'avocat dans les procédures non juridictionnelles › TITRE II : Le domaine de l'aide juridictionnelle et de l'aide à l'intervention de l'avocat dans les procédures non juridictionnelles.",
+          "codeTitle": "Loi n° 91-647 du 10 juillet 1991 relative à l'aide juridique",
+          "slug": "loi-n-91-647-du-10-juillet-1991",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000033460749",
+          "extrait": "L'aide juridictionnelle est accordée en matière gracieuse ou contentieuse, en demande ou en défense devant toute juridiction ainsi qu'à l'occasion de la procédure d'audition du mineur prévue par l'article 388-1 du code civil et de la procédure de comparution sur reconnaissance préalable de culpabilité prévue par les articles 495-7 et suivants du code de procédure pénale.\n\nElle peut être accordée pour tout ou partie de l'instance ainsi qu'en vue de parvenir, avant l'introduction de l'instance, à "
+        },
+        {
+          "id": "LEGIARTI000006491232",
+          "num": "25",
+          "dateDebut": "1992-01-01",
+          "dateFin": "2999-01-01",
+          "section": "Première partie : L'aide juridictionnelle et l'aide à l'intervention de l'avocat dans les procédures non juridictionnelles › TITRE V : Les effets de l'aide juridictionnelle et de l'aide à l'intervention de l'avocat dans les procédures non juridictionnelles. › CHAPITRE Ier : Le concours des auxiliaires de justice.",
+          "codeTitle": "Loi n° 91-647 du 10 juillet 1991 relative à l'aide juridique",
+          "slug": "loi-n-91-647-du-10-juillet-1991",
+          "legifrance": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006491232",
+          "extrait": "Le bénéficiaire de l'aide juridictionnelle a droit à l'assistance d'un avocat et à celle de tous officiers publics ou ministériels dont la procédure requiert le concours.\n\n Les avocats et les officiers publics ou ministériels sont choisis par le bénéficiaire de l'aide juridictionnelle. Ils peuvent l'être également par l'auxiliaire de justice premier choisi ou désigné.\n\n A défaut de choix ou en cas de refus de l'auxiliaire de justice choisi, un avocat ou un officier public ou ministériel est dési"
+        }
+      ],
+      "rights": "L'aide juridictionnelle (totale ou partielle) permet au bénéficiaire d'obtenir l'assistance d'un avocat et des auxiliaires de justice sans avancer les frais couverts.",
+      "otherParty": "Le bureau d'aide juridictionnelle examine vos ressources (revenu fiscal de référence et patrimoine) selon le barème annuel.",
+      "strategy": [
+        "Vérifiez d'abord si votre assurance habitation ou carte bancaire inclut une protection juridique.",
+        "Remplissez le formulaire officiel Cerfa n° 16146 (disponible dans l'onglet Outils → Formulaires officiels) ou faites la demande en ligne sur aidejuridictionnelle.justice.fr.",
+        "Déposez le dossier au bureau d'aide juridictionnelle du tribunal judiciaire de votre domicile (vous pouvez aussi demander un rendez-vous gratuit en Point-justice)."
+      ],
+      "court": "Le tribunal dépend du montant et de la matière. La fiche officielle liée précise la juridiction.",
+      "lawyer": {
+        "mandatory": false,
+        "note": "Dans beaucoup de litiges du quotidien, vous pouvez vous présenter seul. Vérifiez toujours la fiche et les articles avant l'audience. Si un avocat est obligatoire, l'aide juridictionnelle peut prendre en charge tout ou partie des frais."
+      },
+      "costs": "La tentative amiable est gratuite. Le conciliateur de justice est gratuit. Les frais de justice dépendent de la procédure.",
+      "help": [
+        "Point-justice et maison de justice et du droit",
+        "Conciliateur de justice",
+        "Aide juridictionnelle si vos ressources le permettent",
+        "Défenseur des droits pour un litige avec un service public ou une discrimination"
+      ],
+      "deadlines": [],
+      "letters": [
+        "reclamation",
+        "mise-en-demeure"
+      ],
+      "cerfa": [],
+      "fiches": [],
+      "urgency": "",
+      "examples": [],
+      "verified": true
     }
   ],
   "stats": {
-    "situations": 176,
-    "verified": 176,
+    "situations": 179,
+    "verified": 179,
     "missingRefs": 0,
     "droppedDeadlines": 0
   }

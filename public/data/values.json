@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30",
+  "generatedAt": "2026-12-31",
   "source": "Service-Public.gouv.fr / DILA, flux vosdroits 3.5, licence ouverte",
   "items": {
     "smic": {
@@ -103,5 +103,73 @@
       ],
       "excerpt": "Calcul de l'intérêt légal Direction de l'information légale et administrative Justice Si une personne, condamnée judiciairement à payer une somme, paie avec retard, elle doit payer des intérêts légaux en plus. Direction de l'information légale et administrative Service Public / Direction de l'information légale et administrative (Premier ministre) modified 2026-12-28 Fiche pratique text/xml F783 h"
     }
+  },
+  "legalInterest": {
+    "current": {
+      "year": 2026,
+      "semester": 2,
+      "label": "2026 (2e semestre)",
+      "particulier": 6.84,
+      "autre": 2.75
+    },
+    "history": [
+      {
+        "year": 2027,
+        "semester": 1,
+        "label": "2027 (1er semestre)",
+        "particulier": 7.57,
+        "autre": 3.3
+      },
+      {
+        "year": 2026,
+        "semester": 2,
+        "label": "2026 (2e semestre)",
+        "particulier": 6.84,
+        "autre": 2.75
+      },
+      {
+        "year": 2026,
+        "semester": 1,
+        "label": "2026 (1er semestre)",
+        "particulier": 6.67,
+        "autre": 2.62
+      },
+      {
+        "year": 2025,
+        "semester": 2,
+        "label": "2025 (2e semestre)",
+        "particulier": 6.65,
+        "autre": 2.76
+      },
+      {
+        "year": 2025,
+        "semester": 1,
+        "label": "2025 (1er semestre)",
+        "particulier": 7.21,
+        "autre": 3.71
+      },
+      {
+        "year": 2024,
+        "semester": 2,
+        "label": "2024 (2e semestre)",
+        "particulier": 8.16,
+        "autre": 4.92
+      },
+      {
+        "year": 2024,
+        "semester": 1,
+        "label": "2024 (1er semestre)",
+        "particulier": 8.01,
+        "autre": 5.07
+      },
+      {
+        "year": 2023,
+        "semester": 2,
+        "label": "2023 (2e semestre)",
+        "particulier": 6.82,
+        "autre": 4.22
+      }
+    ],
+    "source": "Service-Public.gouv.fr (F20688) / Arrêté ministériel"
   }
 }
