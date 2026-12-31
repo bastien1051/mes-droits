@@ -116,6 +116,14 @@ if not presse or int(presse.get("articleCount") or 0) < 60:
     errors.append(f"Loi liberté de la presse invalide : {presse}")
 
 sit = json.loads((root / "public/data/situations.json").read_text(encoding="utf-8"))
+kali_idx = json.loads((root / "public/data/kali/index.json").read_text(encoding="utf-8"))
+if int(kali_idx.get("count") or 0) < 20 or not (root / "public/data/kali/idcc-0016.json").exists():
+    errors.append(f"Conventions collectives KALI invalides : {kali_idx.get('count')}")
+if int(cat.get("fundamentalCount") or 0) < 5:
+    errors.append(f"Trop peu de textes fondamentaux : {cat.get('fundamentalCount')}")
+if int(cat.get("europeCount") or 0) < 2:
+    errors.append(f"Trop peu de textes européens : {cat.get('europeCount')}")
+
 if len(sit.get("situations") or []) < 150:
     errors.append(f"Trop peu de situations : {len(sit.get('situations') or [])}")
 

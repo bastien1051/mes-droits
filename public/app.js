@@ -114,6 +114,7 @@ function showTab(tab) {
     </div>`;
   navigate("result");
   $("backHome").onclick = () => navigate("home");
+  const goKali = $("goKaliBtn"); if (goKali) goKali.onclick = async () => { await navigate("codes"); await openKaliBrowser(); };
   $("view-result").querySelectorAll("button[data-id]").forEach((btn) => {
     btn.onclick = () => openSituation(btn.dataset.id);
   });
@@ -346,14 +347,70 @@ async function renderCodes() {
     <div id="searchOut"></div>
     ${fond.length ? `<h2 id="sec-fondamentaux">Textes fondamentaux</h2><div class="list">${btnList(fond)}</div>` : ""}
     ${euro.length ? `<h2 id="sec-europe">Droits européens</h2><div class="list">${btnList(euro)}</div>` : ""}
+    <h2 id="sec-kali">Conventions collectives (IDCC)</h2>
+    <div class="card">
+      <p style="margin:0 0 8px"><strong>Où trouver votre IDCC ?</strong> Il est indiqué en haut de votre <strong>bulletin de paie</strong> (ex. : <strong>IDCC 16</strong> pour les transports routiers).</p>
+      <button type="button" class="primary" id="openKaliBtn">Parcourir et chercher les conventions collectives (24 IDCC)</button>
+    </div>
     <h2>Codes en vigueur (${codes.length})</h2>
     <div class="list">${btnList(codes)}</div>
     <h2>Lois et décrets clés (${lois.length})</h2>
     <div class="list">${btnList(lois)}</div>`;
   $("runSearch").onclick = () => runSearch($("codeSearch").value);
+  const kb = $("openKaliBtn"); if (kb) kb.onclick = () => openKaliBrowser();
   $("view-codes").querySelectorAll("button[data-slug]").forEach((btn) => {
     btn.onclick = () => openCode(btn.dataset.slug);
   });
+}
+
+
+async function openKaliBrowser() {
+  const idx = state.kaliIndex || await fetch("/data/kali/index.json").then((r) => r.json());
+  state.kaliIndex = idx;
+  const list = idx.conventions || [];
+  $("view-codes").innerHTML = `
+    <button type="button" class="secondary" id="backCodesFromKali">← Tous les textes officiels</button>
+    <h1>Conventions collectives (IDCC)</h1>
+    <p class="lead">${list.length} conventions collectives majeures en vigueur (source : DILA KALI Open Data). Votre numéro IDCC figure en haut de votre bulletin de paie.</p>
+    <label for="kaliSearch">Chercher par numéro IDCC ou secteur</label>
+    <input id="kaliSearch" placeholder="Ex. : 16, transport routier, métallurgie, bâtiment, hôtel…">
+    <div class="list" id="kaliList" style="margin-top:10px"></div>`;
+  const draw = (q) => {
+    const f = (q || "").toLowerCase().trim();
+    const rows = list.filter((c) => !f || `idcc ${c.idcc} ${c.idccPadded} ${c.titre}`.toLowerCase().includes(f));
+    $("kaliList").innerHTML = rows.length
+      ? rows.map((c) => `<button type="button" data-kali="${escapeHtml(c.file)}"><strong>IDCC ${escapeHtml(c.idcc)}</strong> — ${escapeHtml(c.titre)} <span class="meta">(${c.articleCount} articles)</span></button>`).join("")
+      : `<div class="card warn">Aucune convention trouvée pour cette recherche.</div>`;
+    $("kaliList").querySelectorAll("button[data-kali]").forEach((btn) => {
+      btn.onclick = () => openKaliConvention(btn.dataset.kali);
+    });
+  };
+  draw("");
+  $("kaliSearch").oninput = (e) => draw(e.target.value);
+  $("backCodesFromKali").onclick = () => renderCodes();
+}
+
+async function openKaliConvention(file) {
+  $("view-codes").innerHTML = `<p class="meta">Chargement de la convention collective…</p>`;
+  const conv = await fetch(`/data/kali/${file}`).then((r) => r.json());
+  const arts = conv.articles || [];
+  $("view-codes").innerHTML = `
+    <button type="button" class="secondary" id="backKaliList">← Conventions collectives</button>
+    <h1>IDCC ${escapeHtml(conv.idcc)} — ${escapeHtml(conv.titre)}</h1>
+    <p class="meta">${arts.length} articles en vigueur — Source : ${escapeHtml(conv.source || "DILA KALI")}</p>
+    <label for="kaliArtSearch">Chercher un mot ou un article dans cette convention</label>
+    <input id="kaliArtSearch" placeholder="Ex. : frais de déplacement, découcher, repas, préavis, prime…">
+    <div id="kaliArtList" style="margin-top:10px"></div>`;
+  const draw = (q) => {
+    const f = (q || "").toLowerCase().trim();
+    const rows = arts.filter((a) => !f || `${a.num} ${a.section} ${a.texte}`.toLowerCase().includes(f)).slice(0, 80);
+    $("kaliArtList").innerHTML = rows.length
+      ? rows.map((a) => `<div class="card" style="margin:8px 0"><strong>Article ${escapeHtml(a.num)}</strong> <span class="meta">${escapeHtml(a.section || "")}</span><p style="margin:6px 0;white-space:pre-line">${escapeHtml((a.texte || "").slice(0, 1200))}${(a.texte || "").length > 1200 ? "…" : ""}</p></div>`).join("")
+      : `<div class="card warn">Aucun article correspondant dans cette convention.</div>`;
+  };
+  draw("");
+  $("kaliArtSearch").oninput = (e) => draw(e.target.value);
+  $("backKaliList").onclick = () => openKaliBrowser();
 }
 
 async function openCode(slug) {
