@@ -85,6 +85,37 @@ python3 "$ROOT/scripts/build_situations.py" "$DATA/legi.sqlite" "$ROOT/public/da
 python3 "$ROOT/scripts/extract_values.py"
 python3 "$ROOT/scripts/write_watchlist.py"
 
+echo "3b/6 — Mise à jour des conventions collectives (KALI)"
+mkdir -p "$DATA/kali/increments"
+KALI_BACKUP="$(mktemp -d)/kali"
+cp -a "$ROOT/public/data/kali" "$KALI_BACKUP"
+if python3 "$ROOT/scripts/build_kali.py" --cache "$DATA/kali" --out "$ROOT/public/data/kali" --catalog "$ROOT/public/corpus/catalog.json"; then
+  echo "Conventions collectives reconstruites depuis la DILA."
+else
+  echo "AVERTISSEMENT : mise à jour KALI impossible, conservation des conventions déjà présentes dans le dépôt."
+  rm -rf "$ROOT/public/data/kali"
+  cp -a "$KALI_BACKUP" "$ROOT/public/data/kali"
+fi
+# Contrôle final : jamais de données KALI vides ou cassées en ligne.
+if ! python3 - "$ROOT/public/data/kali" <<'PYK'
+import json, sys
+from pathlib import Path
+d = Path(sys.argv[1])
+idx = json.loads((d / "index.json").read_text(encoding="utf-8"))
+conv = idx.get("conventions") or []
+ok = int(idx.get("count") or 0) >= 20 and len(conv) >= 20 and (d / "idcc-0016.json").exists()
+for c in conv:
+    f = d / c["file"]
+    if not f.exists() or len(json.loads(f.read_text(encoding="utf-8")).get("articles") or []) < 50:
+        ok = False
+sys.exit(0 if ok else 1)
+PYK
+then
+  echo "AVERTISSEMENT : données KALI invalides après construction, restauration de la version du dépôt."
+  rm -rf "$ROOT/public/data/kali"
+  cp -a "$KALI_BACKUP" "$ROOT/public/data/kali"
+fi
+
 echo "4/6 — Validation stricte avant déploiement (sécurité)"
 python3 - <<PY
 import json, os, sys

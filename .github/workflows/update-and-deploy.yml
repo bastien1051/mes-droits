@@ -44,7 +44,9 @@ jobs:
       - name: Récupérer l'archive LEGI en cache (mises à jour plus rapides)
         uses: actions/cache/restore@v4
         with:
-          path: /tmp/mes-droits-data/legi
+          path: |
+            /tmp/mes-droits-data/legi
+            /tmp/mes-droits-data/kali
           key: legi-${{ github.run_id }}
           restore-keys: |
             legi-
@@ -59,5 +61,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: /tmp/mes-droits-data/legi
+          path: |
+            /tmp/mes-droits-data/legi
+            /tmp/mes-droits-data/kali
           key: legi-${{ github.run_id }}

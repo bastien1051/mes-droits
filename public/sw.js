@@ -1,5 +1,5 @@
-const CACHE = "mes-droits-v6";
-const SHELL = ["/", "/index.html", "/app.css", "/app.js", "/shared/calculators.js", "/manifest.webmanifest", "/icons/icon.svg", "/data/situations.json", "/data/values.json", "/fonts/fraunces-latin-700-normal.woff2", "/fonts/source-sans-3-latin-400-normal.woff2"];
+const CACHE = "mes-droits-v7";
+const SHELL = ["/", "/index.html", "/app.css", "/app.js", "/shared/calculators.js", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/data/situations.json", "/data/values.json", "/fonts/fraunces-latin-700-normal.woff2", "/fonts/source-sans-3-latin-400-normal.woff2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

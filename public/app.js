@@ -797,6 +797,7 @@ async function renderHelp() {
     <div class="card">
       <h2>État des sources</h2>
       ${corpusDateSummary(state.catalog) ? `<p><strong>${escapeHtml(corpusDateSummary(state.catalog))}</strong></p>` : ""}
+      ${kaliDateSummary(state.catalog) ? `<p><strong>${escapeHtml(kaliDateSummary(state.catalog))}</strong></p>` : ""}
       <p>${escapeHtml(statusText(status))}</p>
       <p class="meta">Si une source officielle échoue, la dernière version bonne est conservée.</p>
     </div>
@@ -821,6 +822,11 @@ function corpusDateSummary(catalog) {
     return `Corpus officiel LEGI au ${formatDate(applied)} (mis à jour le ${formatDate(catalog.generatedAt)}).`;
   }
   return `Corpus officiel LEGI mis à jour le ${formatDate(catalog.generatedAt)}.`;
+}
+
+function kaliDateSummary(catalog) {
+  const d = catalog?.kaliAppliedDate;
+  return d ? `Conventions collectives (KALI) au ${formatDate(d)}.` : "";
 }
 
 function updateCorpusFooter() {
