@@ -39,7 +39,9 @@ jobs:
         run: npm ci
 
       - name: Tests unitaires avant construction
-        run: node --test tests/deadlines.test.js tests/letters.test.js tests/match.test.js tests/update.test.js
+        run: |
+          node --test tests/deadlines.test.js tests/letters.test.js tests/match.test.js tests/update.test.js
+          python3 -m unittest tests/test_effective_dates.py
 
       - name: Récupérer l'archive LEGI en cache (mises à jour plus rapides)
         uses: actions/cache/restore@v4

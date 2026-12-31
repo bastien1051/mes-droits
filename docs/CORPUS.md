@@ -12,7 +12,7 @@ Mesure faite le 30 décembre 2026, après application du stock LEGI `Freemium_le
 | dont `VIGUEUR` | 160 809 |
 | dont `ABROGE_DIFF` encore applicables | 5 544 |
 
-`ABROGE_DIFF` signifie que l'article s'applique encore aujourd'hui, avec une abrogation déjà programmée. Exemple vérifié : Code de procédure pénale, article 40, applicable jusqu'au 1er janvier 2029. `VIGUEUR_DIFF` n'est pas encore applicable et n'est pas inclus.
+`ABROGE_DIFF` signifie que l'article s'applique encore aujourd'hui, avec une abrogation déjà programmée. Exemple vérifié : Code de procédure pénale, article 40, applicable jusqu'au 1er janvier 2029. `VIGUEUR_DIFF` n'est pas inclus avant sa date d'entrée en vigueur. À partir de `DATE_DEBUT`, et avant `DATE_FIN`, l'article est ajouté si aucune version officielle actuelle du même article n'est présente, même lorsque la DILA publie le changement d'état plus tard dans la journée.
 
 Lois clés incluses :
 - loi n° 89-462 du 6 juillet 1989 (baux d'habitation), 77 articles

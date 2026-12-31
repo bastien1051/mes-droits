@@ -48,7 +48,8 @@ KEY_DECREE_PATTERNS = [
 
 # VIGUEUR: applicable today.
 # ABROGE_DIFF: still applicable today, repeal already scheduled (DATE_FIN).
-# VIGUEUR_DIFF: published but not yet applicable — excluded until DATE_DEBUT.
+# VIGUEUR_DIFF: published before its effective date; promote from DATE_DEBUT
+# only if the official current version of the same article is not already present.
 CURRENT_STATES = {"VIGUEUR", "ABROGE_DIFF"}
 
 
@@ -290,6 +291,7 @@ def wanted_law(title: str) -> bool:
 
 
 def import_archive(con: sqlite3.Connection, tar_path: Path, codes_only_paths: bool = True) -> dict:
+    ensure_deferred_tables(con)
     stats = {"articles_seen": 0, "articles_kept": 0, "texts": 0, "skipped_xml": 0}
     # First pass is mixed in one stream: collect text metadata and in-force articles.
     pending_laws: dict[str, dict] = {}
@@ -348,9 +350,12 @@ def import_archive(con: sqlite3.Connection, tar_path: Path, codes_only_paths: bo
             if not art:
                 stats["skipped_xml"] += 1
                 continue
-            if not applicable(art["etat"], art["dateDebut"], art["dateFin"]):
-                continue
             if is_tnc and not wanted_law(art["codeTitle"]):
+                continue
+            if art["etat"] == "VIGUEUR_DIFF":
+                track_deferred(con, art)
+            track_expired(con, art)
+            if not applicable(art["etat"], art["dateDebut"], art["dateFin"]):
                 continue
             if is_code and art["codeTitle"] and not art["codeTitle"].lower().startswith("code") and "livre des procédures fiscales" not in art["codeTitle"].lower():
                 # Path is authoritative for codes; keep anyway.
@@ -370,6 +375,92 @@ def import_archive(con: sqlite3.Connection, tar_path: Path, codes_only_paths: bo
         stats["articles_kept"] += len(batch)
     con.commit()
     return stats
+
+
+def ensure_deferred_tables(con: sqlite3.Connection) -> None:
+    con.execute("CREATE TABLE IF NOT EXISTS deferred_articles (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+    con.execute("CREATE TABLE IF NOT EXISTS expired_sections (text_id TEXT, num_norm TEXT, section TEXT, date_fin TEXT)")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_expired_sections ON expired_sections(text_id, num_norm)")
+
+
+DEFERRED_IDS: set[str] = set()
+
+
+def track_deferred(con: sqlite3.Connection, art: dict) -> None:
+    """Keep the latest deferred version until every incremental archive has been applied."""
+    if art["etat"] == "VIGUEUR_DIFF" and art["dateDebut"] and art["codeId"]:
+        con.execute(
+            "INSERT OR REPLACE INTO deferred_articles(id, payload) VALUES (?, ?)",
+            (art["id"], json.dumps(art, ensure_ascii=False)),
+        )
+        DEFERRED_IDS.add(art["id"])
+    else:
+        forget_deferred(con, art["id"])
+
+
+def forget_deferred(con: sqlite3.Connection, art_id: str) -> None:
+    if art_id in DEFERRED_IDS:
+        con.execute("DELETE FROM deferred_articles WHERE id=?", (art_id,))
+        DEFERRED_IDS.discard(art_id)
+
+
+def promote_deferred(con: sqlite3.Connection, today: str = TODAY) -> int:
+    """Use official effective dates when DILA publishes the status change later."""
+    ensure_deferred_tables(con)
+    aliases: dict[str, set[str]] = {}
+    for tid, cid in con.execute("SELECT id, cid FROM texts"):
+        group = {x for x in (tid, cid) if x}
+        for x in group:
+            aliases.setdefault(x, set()).update(group)
+
+    def existing(art):
+        result = []
+        for tid in aliases.get(art["codeId"], {art["codeId"]}):
+            result.extend(con.execute(
+                "SELECT id, COALESCE(section, '') FROM articles WHERE text_id=? AND num_norm=?",
+                (tid, norm_num(art["num"])),
+            ).fetchall())
+        return result
+
+    candidates = [json.loads(r[0]) for r in con.execute("SELECT payload FROM deferred_articles")]
+    candidates.sort(key=lambda a: (a["dateDebut"], a["id"]), reverse=True)
+    promoted = []
+    for art in candidates:
+        debut, fin = art["dateDebut"], art["dateFin"]
+        if debut > today or (fin and not fin.startswith("2999") and fin <= today):
+            continue
+        if con.execute("SELECT 1 FROM articles WHERE id=?", (art["id"],)).fetchone():
+            continue
+        current = existing(art)
+        if current:
+            # Some annexes share a number but are distinct texts in different sections.
+            section = art.get("section") or ""
+            replaced_annex = False
+            if section and art["num"].lower().startswith("annexe"):
+                for tid in aliases.get(art["codeId"], {art["codeId"]}):
+                    if con.execute(
+                        "SELECT 1 FROM expired_sections WHERE text_id=? AND num_norm=? AND section=? AND date_fin=?",
+                        (tid, norm_num(art["num"]), section, debut),
+                    ).fetchone():
+                        replaced_annex = True
+                        break
+            if not replaced_annex or any(r[1] == section for r in current):
+                continue
+        new_art = dict(art)
+        new_art["etat"] = "ABROGE_DIFF" if fin and not fin.startswith("2999") else "VIGUEUR"
+        flush_articles(con, [new_art])
+        promoted.append(art["id"])
+    con.commit()
+    return len(promoted)
+
+
+def track_expired(con: sqlite3.Connection, art: dict) -> None:
+    fin = art.get("dateFin") or ""
+    if fin and fin <= TODAY and art["num"].lower().startswith("annexe") and art["codeId"]:
+        con.execute(
+            "INSERT INTO expired_sections(text_id, num_norm, section, date_fin) VALUES (?,?,?,?)",
+            (art["codeId"], norm_num(art["num"]), art.get("section") or "", fin),
+        )
 
 
 def flush_articles(con: sqlite3.Connection, batch: list[dict]) -> None:
@@ -399,6 +490,7 @@ def flush_articles(con: sqlite3.Connection, batch: list[dict]) -> None:
 
 def apply_incremental(con: sqlite3.Connection, tar_path: Path) -> dict:
     """Apply one LEGI incremental dump: new versions, repeals, deletions."""
+    ensure_deferred_tables(con)
     stats = {"upserts": 0, "removed": 0, "deletions": 0}
     known = {row[0] for row in con.execute("SELECT id FROM texts")}
     known_cids = {row[0] for row in con.execute("SELECT cid FROM texts WHERE cid IS NOT NULL")}
@@ -415,6 +507,7 @@ def apply_incremental(con: sqlite3.Connection, tar_path: Path) -> dict:
                     line = line.strip()
                     m = re.search(r"(LEGIARTI\d+)", line)
                     if m:
+                        forget_deferred(con, m.group(1))
                         cur = con.execute("DELETE FROM articles WHERE id=?", (m.group(1),))
                         stats["deletions"] += cur.rowcount
                 continue
@@ -446,7 +539,10 @@ def apply_incremental(con: sqlite3.Connection, tar_path: Path) -> dict:
                 # Also accept articles whose path is under a known code folder.
                 watched = any(k and k in name for k in known)
             if not watched:
+                forget_deferred(con, art["id"])
                 continue
+            track_deferred(con, art)
+            track_expired(con, art)
             if applicable(art["etat"], art["dateDebut"], art["dateFin"]):
                 flush_articles(con, [art])
                 stats["upserts"] += 1
@@ -751,6 +847,7 @@ def main() -> None:
 
     db_path = Path(args.db)
     con = open_db(db_path)
+    DEFERRED_IDS.clear()
     print("Importing global dump", args.global_dump, flush=True)
     stats = import_archive(con, Path(args.global_dump))
     print("global stats", stats, flush=True)
@@ -765,6 +862,7 @@ def main() -> None:
             print(" ", st, flush=True)
             applied.append(path.name)
 
+    print("Deferred articles now in force:", promote_deferred(con), flush=True)
     refresh_counts(con)
     # Keep every code in force, plus only the key standalone laws.
     # Incremental dumps can mention decrees that cite those laws; they are not part of the corpus.
