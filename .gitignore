@@ -10,4 +10,3 @@ __pycache__/
 public/corpus/
 data/verification-report.json
 .DS_Store
-public/data/kali/
